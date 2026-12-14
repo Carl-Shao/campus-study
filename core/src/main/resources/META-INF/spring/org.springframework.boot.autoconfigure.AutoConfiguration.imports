@@ -1,0 +1,3 @@
+cn.campus.core.config.JwtConfig
+cn.campus.core.config.CampusMvc
+cn.campus.core.config.AdminAuditConfig
