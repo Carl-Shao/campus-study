@@ -1,0 +1,8 @@
+**/target/
+lib/
+.local/
+.timeout-demo/
+__pycache__/
+*.mv.db
+*.trace.db
+.env

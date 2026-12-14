@@ -1,0 +1,60 @@
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        MODULE: gateway
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+  user:
+    build:
+      context: .
+      args:
+        MODULE: user
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+    volumes:
+      - user-data:/app/data
+  seat:
+    build:
+      context: .
+      args:
+        MODULE: seat
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+    volumes:
+      - seat-data:/app/data
+  reservation:
+    build:
+      context: .
+      args:
+        MODULE: reservation
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+      BOOKING_GRACE_SECONDS: "${BOOKING_GRACE_SECONDS:-900}"
+    volumes:
+      - reservation-data:/app/data
+  statistics:
+    build:
+      context: .
+      args:
+        MODULE: statistics
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+  notification:
+    build:
+      context: .
+      args:
+        MODULE: notification
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
+    volumes:
+      - notification-data:/app/data
+volumes:
+  user-data:
+  seat-data:
+  reservation-data:
+  notification-data:

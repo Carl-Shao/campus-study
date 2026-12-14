@@ -1,0 +1,8 @@
+**/target
+**/data
+.git
+.local
+.timeout-demo
+lib
+.env
+**/__pycache__

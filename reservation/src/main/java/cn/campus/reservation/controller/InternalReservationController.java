@@ -1,0 +1,18 @@
+package cn.campus.reservation.controller;
+
+import static org.springframework.http.HttpStatus.*;
+
+import cn.campus.core.common.dto.*;
+import cn.campus.reservation.bo.*;
+import cn.campus.reservation.service.*;
+import java.util.*;
+import org.springframework.stereotype.*;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public record InternalReservationController(ReservationService service) {
+  @GetMapping("/internal/bookings")
+  public List<Booking> window(@RequestParam long from, @RequestParam long to) {
+    return service.window(from, to);
+  }
+}
