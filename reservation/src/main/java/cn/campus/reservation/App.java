@@ -3,9 +3,13 @@ package cn.campus.reservation;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@org.springframework.context.annotation.Import(cn.campus.core.config.CampusMvc.class)
 @SpringBootApplication
-@org.springframework.cloud.openfeign.EnableFeignClients
+@org.springframework.cloud.openfeign.EnableFeignClients(
+    clients = {
+      cn.campus.core.client.NoticeClient.class,
+      cn.campus.core.client.UserClient.class,
+      cn.campus.core.client.SeatClient.class
+    })
 @org.springframework.scheduling.annotation.EnableScheduling
 public class App {
   public static void main(String[] args) {

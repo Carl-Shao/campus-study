@@ -2,8 +2,8 @@ package cn.campus.user.service;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.client.*;
 import cn.campus.core.common.dto.*;
-import cn.campus.user.client.*;
 import cn.campus.user.dao.*;
 import java.util.*;
 import org.springframework.stereotype.*;

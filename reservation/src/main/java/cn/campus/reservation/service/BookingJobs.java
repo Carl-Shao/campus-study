@@ -2,8 +2,8 @@ package cn.campus.reservation.service;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.client.*;
 import cn.campus.core.common.dto.*;
-import cn.campus.reservation.client.*;
 import cn.campus.reservation.dao.*;
 import java.util.*;
 import org.springframework.stereotype.*;

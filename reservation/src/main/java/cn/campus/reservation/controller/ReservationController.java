@@ -2,6 +2,7 @@ package cn.campus.reservation.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.common.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.service.*;
@@ -13,24 +14,35 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public record ReservationController(ReservationService service) {
   @PostMapping("/reservations")
-  public ReservationDto create(
+  public Result<ReservationDto> create(
       @cn.campus.core.aop.LoginUser long id,
       @RequestBody cn.campus.reservation.controller.vo.CreateReservationVo body) {
-    return ReservationDto.from(service.create(id, body.seatId(), body.slot()));
+    return Result.ok(ReservationDto.from(service.create(id, body.seatId(), body.slot())));
   }
 
   @GetMapping("/reservations")
-  public List<Booking> mine(@cn.campus.core.aop.LoginUser long id) {
-    return service.mine(id);
+  public Result<PageResult<Booking>> mine(
+      @cn.campus.core.aop.LoginUser long id,
+      @RequestParam(defaultValue = "1") int page,
+      @RequestParam(defaultValue = "50") int size) {
+    return Result.ok(service.mine(id, page, size));
   }
 
   @PostMapping("/reservations/{id}/check-in")
-  public ReservationDto checkIn(@PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
-    return ReservationDto.from(service.checkIn(id, student));
+  public Result<ReservationDto> checkIn(
+      @PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
+    return Result.ok(ReservationDto.from(service.checkIn(id, student)));
   }
 
   @PostMapping("/reservations/{id}/cancel")
-  public ReservationDto cancel(@PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
-    return ReservationDto.from(service.cancel(id, student));
+  public Result<ReservationDto> cancel(
+      @PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
+    return Result.ok(ReservationDto.from(service.cancel(id, student)));
+  }
+
+  @GetMapping("/reservations/occupancy")
+  public Result<List<Long>> occupied(
+      @cn.campus.core.aop.LoginUser long student, @RequestParam long slot) {
+    return Result.ok(service.occupied(slot));
   }
 }

@@ -33,4 +33,9 @@ public class AdminAuditConfig {
         };
     return new DefaultPointcutAdvisor(pointcut, audit);
   }
+
+  @Bean
+  public cn.campus.core.aop.RoleAspect roleAspect(cn.campus.core.util.JwtUtil jwt) {
+    return new cn.campus.core.aop.RoleAspect(jwt);
+  }
 }

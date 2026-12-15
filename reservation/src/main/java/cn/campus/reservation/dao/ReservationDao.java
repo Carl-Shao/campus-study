@@ -16,7 +16,10 @@ import org.springframework.web.server.ResponseStatusException;
 public final class ReservationDao {
   private final BookingMapper db;
 
-  public ReservationDao(BookingMapper db) {
+  private final cn.campus.core.util.RedisUtil cache;
+
+  public ReservationDao(BookingMapper db, cn.campus.core.util.RedisUtil cache) {
+    this.cache = cache;
     this.db = db;
   }
 
@@ -31,9 +34,10 @@ public final class ReservationDao {
     try {
       db.claim(row);
     } catch (org.springframework.dao.DuplicateKeyException e) {
-      throw new BusinessException(Reason.SLOT_TAKEN);
+      throw new BusinessException(Reason.SLOT_TAKEN, "座位 " + r.seatId() + " 或该学生在此时段已有预约");
     }
     db.add(row);
+    cache.invalidateAfterCommit(key(r.slot()));
     event(r, "RESERVED", "预约成功");
   }
 
@@ -43,6 +47,7 @@ public final class ReservationDao {
   }
 
   public long allocateId() {
+    db.advanceId();
     return db.nextId();
   }
 
@@ -53,11 +58,16 @@ public final class ReservationDao {
 
   public void save(Reservation next) {
     db.update(ReservationPo.from(next));
-    if (next.state().equals("CANCELLED") || next.state().equals("EXPIRED")) db.release(next.id());
+    if (next.state() == BookingState.CANCELLED || next.state() == BookingState.EXPIRED) {
+      db.release(next.id());
+      cache.invalidateAfterCommit(key(next.slot()));
+    }
   }
 
-  public List<Booking> mine(long id) {
-    return db.mine(id);
+  public cn.campus.core.common.PageResult<Booking> mine(long id, int page, int size) {
+    long offset = cn.campus.core.common.PageResult.offset(page, size);
+    return new cn.campus.core.common.PageResult<>(
+        db.countForStudent(id), page, size, db.mine(id, offset, size));
   }
 
   public List<Booking> window(long from, long to) {
@@ -74,5 +84,13 @@ public final class ReservationDao {
 
   public void delivered(String key) {
     db.delivered(key);
+  }
+
+  private String key(long slot) {
+    return "campus:reservation:occupied:" + slot;
+  }
+
+  public List<Long> occupied(long slot) {
+    return cache.list(key(slot), Long.class, () -> db.occupied(slot));
   }
 }

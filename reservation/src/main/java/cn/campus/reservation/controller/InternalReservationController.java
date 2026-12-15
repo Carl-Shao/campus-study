@@ -2,6 +2,7 @@ package cn.campus.reservation.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.common.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.service.*;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public record InternalReservationController(ReservationService service) {
   @GetMapping("/internal/bookings")
-  public List<Booking> window(@RequestParam long from, @RequestParam long to) {
-    return service.window(from, to);
+  public Result<List<Booking>> window(@RequestParam long from, @RequestParam long to) {
+    return Result.ok(service.window(from, to));
   }
 }

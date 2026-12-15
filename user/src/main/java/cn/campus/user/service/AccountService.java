@@ -18,12 +18,15 @@ public class AccountService {
   private final AccountDao dao;
   private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-  public AccountService(AccountDao dao) {
+  private final cn.campus.core.util.JwtUtil jwt;
+
+  public AccountService(AccountDao dao, cn.campus.core.util.JwtUtil jwt) {
     this.dao = dao;
+    this.jwt = jwt;
   }
 
-  public void register(String name, String password, String role) {
-    if ("admin".equals(name) && !"ADMIN".equals(role))
+  public void register(String name, String password, Role role) {
+    if ("admin".equals(name) && role != Role.ADMIN)
       throw new ResponseStatusException(CONFLICT, "用户名已保留");
     if (name == null
         || !name.matches("[A-Za-z0-9_]{3,32}")
@@ -42,16 +45,8 @@ public class AccountService {
     String hash = dao.hash(name);
     if (hash == null || password == null || !encoder.matches(password, hash))
       throw new ResponseStatusException(UNAUTHORIZED);
-    String token = UUID.randomUUID().toString();
-    dao.openSession(token, name, System.currentTimeMillis() + 86400000L);
-    return token;
-  }
-
-  public Identity identity(String bearer) {
-    if (!bearer.startsWith("Bearer ")) throw new ResponseStatusException(UNAUTHORIZED);
-    Identity id = dao.identify(bearer.substring(7), System.currentTimeMillis());
-    if (id == null) throw new ResponseStatusException(UNAUTHORIZED);
-    return id;
+    Account account = dao.named(name);
+    return jwt.issue(new Identity(account.id(), account.role()));
   }
 
   public Account account(long id) {
@@ -66,7 +61,6 @@ public class AccountService {
   }
 
   @Transactional
-  @cn.campus.core.aop.AuditAction("account.blacklist")
   public void block(long id, boolean blocked) {
     Account old = dao.require(id, true);
     dao.change(old, new CreditPolicy(old.credit(), blocked));
@@ -76,7 +70,19 @@ public class AccountService {
   org.springframework.boot.ApplicationRunner admin(
       @org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD}") String password) {
     return args -> {
-      if (dao.named("admin") == null) register("admin", password, "ADMIN");
+      if (dao.named("admin") == null) register("admin", password, Role.ADMIN);
     };
+  }
+
+  public cn.campus.core.common.PageResult<Account> page(int page, int size) {
+    return dao.page(page, size);
+  }
+
+  public void logout(String bearer) {
+    jwt.logout(bearer);
+  }
+
+  public List<UserName> names(List<Long> ids) {
+    return dao.names(ids);
   }
 }

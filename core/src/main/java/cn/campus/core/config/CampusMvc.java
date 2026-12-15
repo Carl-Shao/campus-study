@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.MethodParameter;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
-import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.support.*;
 import org.springframework.web.servlet.*;
 import org.springframework.web.servlet.config.annotation.*;
@@ -25,23 +24,6 @@ public class CampusMvc implements WebMvcConfigurer {
 
   public CampusMvc(JwtUtil jwt) {
     this.jwt = jwt;
-  }
-
-  public void addInterceptors(InterceptorRegistry registry) {
-    registry.addInterceptor(
-        new HandlerInterceptor() {
-          public boolean preHandle(
-              HttpServletRequest req, HttpServletResponse res, Object handler) {
-            if (handler instanceof HandlerMethod method) {
-              RequireRole rule = method.getMethodAnnotation(RequireRole.class);
-              if (rule == null) rule = method.getBeanType().getAnnotation(RequireRole.class);
-              if (rule != null
-                  && jwt.verifyBearer(req.getHeader("Authorization")).role() != rule.value())
-                throw new BusinessException(Reason.FORBIDDEN);
-            }
-            return true;
-          }
-        });
   }
 
   public void addArgumentResolvers(List<HandlerMethodArgumentResolver> list) {

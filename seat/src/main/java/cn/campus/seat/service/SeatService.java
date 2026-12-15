@@ -1,38 +1,34 @@
 package cn.campus.seat.service;
 
-import static org.springframework.http.HttpStatus.*;
-
 import cn.campus.core.common.dto.*;
-import cn.campus.seat.bo.*;
-import cn.campus.seat.dao.*;
-import java.util.*;
-import org.springframework.stereotype.*;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import cn.campus.core.util.RedisUtil;
+import cn.campus.seat.dao.SeatDao;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SeatService {
+  private static final String KEY = "campus:seat:catalog";
   private final SeatDao dao;
+  private final RedisUtil cache;
 
-  public SeatService(SeatDao dao) {
+  public SeatService(SeatDao dao, RedisUtil cache) {
     this.dao = dao;
-  }
-
-  @cn.campus.core.aop.AuditAction("seat.create")
-  public void add(SeatAddress address) {
-    if (!address.valid()) throw new ResponseStatusException(BAD_REQUEST, "座位地址不完整");
-    try {
-      dao.add(address);
-    } catch (org.springframework.dao.DuplicateKeyException e) {
-      throw new ResponseStatusException(CONFLICT, "座位编号重复");
-    }
+    this.cache = cache;
   }
 
   public List<Seat> list() {
-    return dao.list();
+    return cache.list(KEY, Seat.class, dao::list);
   }
 
   public Seat get(long id) {
     return dao.require(id);
+  }
+
+  @Transactional
+  public void maintenance(long id, boolean enabled, String reason) {
+    dao.maintenance(id, enabled, reason);
+    cache.invalidateAfterCommit(KEY);
   }
 }

@@ -2,15 +2,14 @@ package cn.campus.reservation.service;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.client.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.reservation.bo.*;
-import cn.campus.reservation.client.*;
 import cn.campus.reservation.dao.*;
 import java.util.*;
 import org.springframework.stereotype.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReservationService {
@@ -42,12 +41,13 @@ public class ReservationService {
 
   @Transactional
   public Reservation create(long student, long seat, long slot) {
-    Account account = users.account(student);
+    Account account = users.account(student).data();
     Seat selected;
     try {
-      selected = seats.seat(seat);
+      selected = seats.seat(seat).data();
     } catch (feign.FeignException.NotFound e) {
-      throw new ResponseStatusException(NOT_FOUND, "座位不存在");
+      throw new cn.campus.core.exception.BusinessException(
+          cn.campus.core.exception.Reason.SEAT_NOT_FOUND);
     }
     policy.check(account, selected, slot);
     Reservation r = Reservation.reserve(dao.allocateId(), student, seat, slot, now(), graceSeconds);
@@ -79,11 +79,18 @@ public class ReservationService {
     dao.event(next, "PENALTY", "违约扣分");
   }
 
-  public List<Booking> mine(long id) {
-    return dao.mine(id);
+  public cn.campus.core.common.PageResult<Booking> mine(long id, int page, int size) {
+    return dao.mine(id, page, size);
   }
 
   public List<Booking> window(long from, long to) {
     return dao.window(from, to);
+  }
+
+  public List<Long> occupied(long slot) {
+    if (!cn.campus.core.util.HourSlots.aligned(slot))
+      throw new cn.campus.core.exception.BusinessException(
+          cn.campus.core.exception.Reason.INVALID_SLOT);
+    return dao.occupied(slot);
   }
 }

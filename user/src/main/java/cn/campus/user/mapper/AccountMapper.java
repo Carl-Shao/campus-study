@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.*;
 @Mapper
 public interface AccountMapper {
   @Insert("insert into accounts(username,password_hash,role) values(#{name},#{hash},#{role})")
-  void create(String name, String hash, String role);
+  void create(String name, String hash, Role role);
 
   @Select("select password_hash from accounts where username=#{name}")
   String hash(String name);
@@ -23,29 +23,36 @@ public interface AccountMapper {
   @Select("select id,username,role,credit,blocked from accounts where id=#{id} for update")
   AccountPo lock(long id);
 
-  @Insert("insert into sessions values(#{token},#{uid},#{expires})")
-  void session(String token, long uid, long expires);
-
-  @Select(
-      "select a.id,a.role from sessions s join accounts a on a.id=s.user_id where token=#{token}"
-          + " and expires>#{now}")
-  Identity identify(String token, long now);
-
   @Select("select count(*) from penalties where event_key=#{key}")
   int applied(String key);
 
-  @Insert("insert into penalties values(#{key},#{id})")
+  @Insert("insert into penalties(event_key,user_id) values(#{key},#{id})")
   void mark(String key, long id);
 
   @Update("update accounts set credit=#{credit},blocked=#{blocked} where id=#{id}")
   void save(long id, int credit, boolean blocked);
 
-  @Insert("insert into pending_notice values(#{eventKey},#{userId},#{kind},#{message})")
+  @Insert(
+      "insert into pending_notice(event_key,user_id,kind,message)"
+          + " values(#{eventKey},#{userId},#{kind},#{message})")
   void enqueue(Notice n);
 
-  @Select("select * from pending_notice limit 100")
+  @Select("select event_key,user_id,kind,message from pending_notice limit 100")
   List<Notice> pending();
 
   @Delete("delete from pending_notice where event_key=#{key}")
   void delivered(String key);
+
+  @Select(
+      "select id,username,role,credit,blocked from accounts order by id limit #{size} offset"
+          + " #{offset}")
+  List<AccountPo> page(int size, long offset);
+
+  @Select("select count(*) from accounts")
+  long count();
+
+  @Select(
+      "<script>select id,username from accounts where id in <foreach collection='ids' item='id'"
+          + " open='(' separator=',' close=')'>#{id}</foreach></script>")
+  List<UserName> names(@Param("ids") List<Long> ids);
 }

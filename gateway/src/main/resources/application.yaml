@@ -4,6 +4,9 @@ spring:
   application:
     name: gateway
   cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
     gateway:
       globalcors:
         cors-configurations:
@@ -13,50 +16,50 @@ spring:
             allowedHeaders: "*"
       routes:
         - id: auth
-          uri: ${USER_URL:http://localhost:8081}
+          uri: lb://user
           predicates:
-            - Path=/api/auth/register,/api/auth/login
+            - Path=/api/auth/register,/api/auth/login,/api/auth/logout
           filters:
             - StripPrefix=1
         - id: me
-          uri: ${USER_URL:http://localhost:8081}
+          uri: lb://user
           predicates:
             - Path=/api/users/me
           filters:
             - StripPrefix=1
         - id: admin-user
-          uri: ${USER_URL:http://localhost:8081}
+          uri: lb://user
           predicates:
-            - Path=/api/admin/users/{id}/blacklist
+            - Path=/api/admin/users/{id}/blacklist,/api/admin/users
           filters:
             - StripPrefix=1
         - id: seats
-          uri: ${SEAT_URL:http://localhost:8082}
+          uri: lb://seat
           predicates:
             - Path=/api/seats
           filters:
             - StripPrefix=1
         - id: admin-seat
-          uri: ${SEAT_URL:http://localhost:8082}
+          uri: lb://seat
           predicates:
-            - Path=/api/admin/seats
+            - Path=/api/admin/seats/{id}/maintenance
           filters:
             - StripPrefix=1
         - id: bookings
-          uri: ${RESERVATION_URL:http://localhost:8083}
+          uri: lb://reservation
           predicates:
-            - Path=/api/reservations,/api/reservations/{id}/cancel,/api/reservations/{id}/check-in
+            - Path=/api/reservations/occupancy,/api/reservations,/api/reservations/{id}/cancel,/api/reservations/{id}/check-in
           filters:
             - StripPrefix=1
         - id: inbox
-          uri: ${NOTIFICATION_URL:http://localhost:8085}
+          uri: lb://notification
           predicates:
             - Path=/api/notifications
           filters:
             - StripPrefix=1
         - id: admin-stats
-          uri: ${STATISTICS_URL:http://localhost:8084}
+          uri: lb://statistics
           predicates:
-            - Path=/api/admin/statistics
+            - Path=/api/admin/statistics,/api/admin/statistics/heatmap
           filters:
             - StripPrefix=1

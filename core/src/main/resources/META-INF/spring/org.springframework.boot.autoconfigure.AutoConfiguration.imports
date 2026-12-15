@@ -1,1 +1,3 @@
 cn.campus.core.config.JwtConfig
+
+cn.campus.core.config.RedisConfig

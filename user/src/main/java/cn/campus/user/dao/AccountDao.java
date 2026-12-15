@@ -8,7 +8,6 @@ import cn.campus.user.mapper.*;
 import java.util.*;
 import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public final class AccountDao {
@@ -20,7 +19,9 @@ public final class AccountDao {
 
   public Account require(long id, boolean lock) {
     var account = lock ? db.lock(id) : db.get(id);
-    if (account == null) throw new ResponseStatusException(NOT_FOUND);
+    if (account == null)
+      throw new cn.campus.core.exception.BusinessException(
+          cn.campus.core.exception.Reason.USER_NOT_FOUND);
     return account.view();
   }
 
@@ -31,7 +32,7 @@ public final class AccountDao {
     }
   }
 
-  public void create(String name, String hash, String role) {
+  public void create(String name, String hash, Role role) {
     db.create(name, hash, role);
   }
 
@@ -42,14 +43,6 @@ public final class AccountDao {
   public Account named(String name) {
     var row = db.named(name);
     return row == null ? null : row.view();
-  }
-
-  public void openSession(String token, String name, long expires) {
-    db.session(token, db.named(name).id(), expires);
-  }
-
-  public Identity identify(String token, long now) {
-    return db.identify(token, now);
   }
 
   public boolean recordPenaltyOnce(String key, long id) {
@@ -64,5 +57,18 @@ public final class AccountDao {
 
   public void delivered(String key) {
     db.delivered(key);
+  }
+
+  public cn.campus.core.common.PageResult<Account> page(int page, int size) {
+    long offset = cn.campus.core.common.PageResult.offset(page, size);
+    return new cn.campus.core.common.PageResult<>(
+        db.count(),
+        page,
+        size,
+        db.page(size, offset).stream().map(cn.campus.user.mapper.po.AccountPo::view).toList());
+  }
+
+  public List<UserName> names(List<Long> ids) {
+    return ids.isEmpty() ? List.of() : db.names(ids);
   }
 }

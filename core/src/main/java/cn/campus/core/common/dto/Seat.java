@@ -7,6 +7,13 @@ public record Seat(
     String floorName,
     String room,
     String label,
-    String roomId,
+    long roomId,
     SeatType type,
-    SeatStatus status) {}
+    SeatStatus status,
+    String seatCode,
+    int lineNo,
+    double posX,
+    double posY,
+    double rotation,
+    String statusReason,
+    boolean roomEnabled) {}

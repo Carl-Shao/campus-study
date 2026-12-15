@@ -1,3 +1,5 @@
 package cn.campus.user.controller.vo;
 
-public record CredentialsVo(String username, String password) {}
+public record CredentialsVo(
+    @jakarta.validation.constraints.NotBlank String username,
+    @jakarta.validation.constraints.NotBlank String password) {}
