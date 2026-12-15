@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record InternalSeatController(SeatService service) {
-  @GetMapping("/internal/seats")
-  public Result<List<Seat>> list() {
-    return Result.ok(service.list());
-  }
+    @GetMapping("/internal/seats")
+    public Result<List<Seat>> list() {
+        return Result.ok(service.list());
+    }
 
-  @GetMapping("/internal/seats/{id}")
-  public Result<Seat> get(@PathVariable long id) {
-    return Result.ok(service.get(id));
-  }
+    @GetMapping("/internal/seats/{id}")
+    public Result<Seat> get(@PathVariable long id) {
+        return Result.ok(service.get(id));
+    }
 }

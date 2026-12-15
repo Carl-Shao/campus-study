@@ -11,64 +11,64 @@ import org.springframework.web.bind.annotation.*;
 
 @Component
 public final class AccountDao {
-  private final AccountMapper db;
+    private final AccountMapper db;
 
-  public AccountDao(AccountMapper db) {
-    this.db = db;
-  }
-
-  public Account require(long id, boolean lock) {
-    var account = lock ? db.lock(id) : db.get(id);
-    if (account == null)
-      throw new cn.campus.core.exception.BusinessException(
-          cn.campus.core.exception.Reason.USER_NOT_FOUND);
-    return account.view();
-  }
-
-  public void change(Account old, CreditPolicy next) {
-    db.save(old.id(), next.credit(), next.blocked());
-    if (!old.blocked() && next.blocked()) {
-      db.enqueue(new Notice(UUID.randomUUID().toString(), old.id(), "BLACKLIST", "账号已列入黑名单"));
+    public AccountDao(AccountMapper db) {
+        this.db = db;
     }
-  }
 
-  public void create(String name, String hash, Role role) {
-    db.create(name, hash, role);
-  }
+    public Account require(long id, boolean lock) {
+        var account = lock ? db.lock(id) : db.get(id);
+        if (account == null)
+            throw new cn.campus.core.exception.BusinessException(
+                    cn.campus.core.exception.Reason.USER_NOT_FOUND);
+        return account.view();
+    }
 
-  public String hash(String name) {
-    return db.hash(name);
-  }
+    public void change(Account old, CreditPolicy next) {
+        db.save(old.id(), next.credit(), next.blocked());
+        if (!old.blocked() && next.blocked()) {
+            db.enqueue(new Notice(UUID.randomUUID().toString(), old.id(), "BLACKLIST", "账号已列入黑名单"));
+        }
+    }
 
-  public Account named(String name) {
-    var row = db.named(name);
-    return row == null ? null : row.view();
-  }
+    public void create(String name, String hash, Role role) {
+        db.create(name, hash, role);
+    }
 
-  public boolean recordPenaltyOnce(String key, long id) {
-    if (db.applied(key) > 0) return false;
-    db.mark(key, id);
-    return true;
-  }
+    public String hash(String name) {
+        return db.hash(name);
+    }
 
-  public List<Notice> pending() {
-    return db.pending();
-  }
+    public Account named(String name) {
+        var row = db.named(name);
+        return row == null ? null : row.view();
+    }
 
-  public void delivered(String key) {
-    db.delivered(key);
-  }
+    public boolean recordPenaltyOnce(String key, long id) {
+        if (db.applied(key) > 0) return false;
+        db.mark(key, id);
+        return true;
+    }
 
-  public cn.campus.core.common.PageResult<Account> page(int page, int size) {
-    long offset = cn.campus.core.common.PageResult.offset(page, size);
-    return new cn.campus.core.common.PageResult<>(
-        db.count(),
-        page,
-        size,
-        db.page(size, offset).stream().map(cn.campus.user.mapper.po.AccountPo::view).toList());
-  }
+    public List<Notice> pending() {
+        return db.pending();
+    }
 
-  public List<UserName> names(List<Long> ids) {
-    return ids.isEmpty() ? List.of() : db.names(ids);
-  }
+    public void delivered(String key) {
+        db.delivered(key);
+    }
+
+    public cn.campus.core.common.PageResult<Account> page(int page, int size) {
+        long offset = cn.campus.core.common.PageResult.offset(page, size);
+        return new cn.campus.core.common.PageResult<>(
+                db.count(),
+                page,
+                size,
+                db.page(size, offset).stream().map(cn.campus.user.mapper.po.AccountPo::view).toList());
+    }
+
+    public List<UserName> names(List<Long> ids) {
+        return ids.isEmpty() ? List.of() : db.names(ids);
+    }
 }

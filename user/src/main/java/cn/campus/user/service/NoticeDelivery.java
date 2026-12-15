@@ -11,11 +11,11 @@ import org.springframework.web.bind.annotation.*;
 
 @Component
 public record NoticeDelivery(AccountDao dao, NoticeClient notices) {
-  @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 5000)
-  public void flush() {
-    for (Notice n : dao.pending()) {
-      notices.send(n);
-      dao.delivered(n.eventKey());
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 5000)
+    public void flush() {
+        for (Notice n : dao.pending()) {
+            notices.send(n);
+            dao.delivered(n.eventKey());
+        }
     }
-  }
 }

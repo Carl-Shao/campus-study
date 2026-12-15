@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @FeignClient(name = "reservation")
 public interface BookingClient {
-  @GetMapping("/internal/bookings")
-  cn.campus.core.common.Result<List<Booking>> window(
-      @RequestParam("from") long from, @RequestParam("to") long to);
+    @GetMapping("/internal/bookings")
+    cn.campus.core.common.Result<List<Booking>> window(
+            @RequestParam("from") long from, @RequestParam("to") long to);
 }

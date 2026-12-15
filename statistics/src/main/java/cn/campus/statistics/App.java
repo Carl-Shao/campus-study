@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
       cn.campus.core.client.SeatClient.class
     })
 public class App {
-  public static void main(String[] args) {
+    public static void main(String[] args) {
     SpringApplication.run(App.class, args);
   }
 }

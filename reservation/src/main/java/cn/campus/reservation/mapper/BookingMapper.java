@@ -8,60 +8,60 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 public interface BookingMapper {
-  @Select("select last_insert_id()")
-  long nextId();
+    @Select("select last_insert_id()")
+    long nextId();
 
-  @Insert(
-      "insert into bookings(id,user_id,seat_id,slot,state,checked_at,deadline)"
-          + " values(#{id},#{userId},#{seatId},#{slot},#{state},#{checkedAt},#{deadline})")
-  void add(ReservationPo r);
+    @Insert(
+            "insert into bookings(id,user_id,seat_id,slot,state,checked_at,deadline)"
+                    + " values(#{id},#{userId},#{seatId},#{slot},#{state},#{checkedAt},#{deadline})")
+    void add(ReservationPo r);
 
-  @Insert("insert into claims values(#{id},#{seatId},#{userId},#{slot})")
-  void claim(ReservationPo r);
+    @Insert("insert into claims values(#{id},#{seatId},#{userId},#{slot})")
+    void claim(ReservationPo r);
 
-  @Delete("delete from claims where booking_id=#{id}")
-  void release(long id);
+    @Delete("delete from claims where booking_id=#{id}")
+    void release(long id);
 
-  @Select(
-      "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where id=#{id} for"
-          + " update")
-  ReservationPo lock(long id);
+    @Select(
+            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where id=#{id} for"
+                    + " update")
+    ReservationPo lock(long id);
 
-  @Update("update bookings set state=#{state},checked_at=#{checkedAt} where id=#{id}")
-  void update(ReservationPo r);
+    @Update("update bookings set state=#{state},checked_at=#{checkedAt} where id=#{id}")
+    void update(ReservationPo r);
 
-  @Select(
-      "select id from bookings where state='RESERVED' and deadline<=#{now} order by deadline limit"
-          + " 100")
-  List<Long> due(long now);
+    @Select(
+            "select id from bookings where state='RESERVED' and deadline<=#{now} order by deadline limit"
+                    + " 100")
+    List<Long> due(long now);
 
-  @Select(
-      "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where user_id=#{id}"
-          + " order by id desc limit #{size} offset #{offset}")
-  List<Booking> mine(long id, long offset, int size);
+    @Select(
+            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where user_id=#{id}"
+                    + " order by id desc limit #{size} offset #{offset}")
+    List<Booking> mine(long id, long offset, int size);
 
-  @Select(
-      "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where slot>=#{from}"
-          + " and slot<#{to}")
-  List<Booking> window(long from, long to);
+    @Select(
+            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where slot>=#{from}"
+                    + " and slot<#{to}")
+    List<Booking> window(long from, long to);
 
-  @Insert(
-      "insert into delivery(event_key,user_id,kind,message)"
-          + " values(#{eventKey},#{userId},#{kind},#{message})")
-  void enqueue(Notice notice);
+    @Insert(
+            "insert into delivery(event_key,user_id,kind,message)"
+                    + " values(#{eventKey},#{userId},#{kind},#{message})")
+    void enqueue(Notice notice);
 
-  @Select("select event_key,user_id,kind,message from delivery order by event_key limit 100")
-  List<Notice> pending();
+    @Select("select event_key,user_id,kind,message from delivery order by event_key limit 100")
+    List<Notice> pending();
 
-  @Delete("delete from delivery where event_key=#{key}")
-  void delivered(String key);
+    @Delete("delete from delivery where event_key=#{key}")
+    void delivered(String key);
 
-  @Select("select count(*) from bookings where user_id=#{id}")
-  long countForStudent(long id);
+    @Select("select count(*) from bookings where user_id=#{id}")
+    long countForStudent(long id);
 
-  @Update("update booking_sequence set current_id=last_insert_id(current_id+1) where id=1")
-  void advanceId();
+    @Update("update booking_sequence set current_id=last_insert_id(current_id+1) where id=1")
+    void advanceId();
 
-  @Select("select seat_id from claims where slot=#{slot} order by seat_id")
-  List<Long> occupied(long slot);
+    @Select("select seat_id from claims where slot=#{slot} order by seat_id")
+    List<Long> occupied(long slot);
 }

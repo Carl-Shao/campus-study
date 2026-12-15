@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record SeatController(SeatService service) {
-  @GetMapping("/seats")
-  public Result<List<Seat>> list(@cn.campus.core.aop.LoginUser Identity user) {
-    return Result.ok(service.list());
-  }
+    @GetMapping("/seats")
+    public Result<List<Seat>> list(@cn.campus.core.aop.LoginUser Identity user) {
+        return Result.ok(service.list());
+    }
 }

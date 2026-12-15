@@ -15,74 +15,74 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AccountService {
-  private final AccountDao dao;
-  private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final AccountDao dao;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-  private final cn.campus.core.util.JwtUtil jwt;
+    private final cn.campus.core.util.JwtUtil jwt;
 
-  public AccountService(AccountDao dao, cn.campus.core.util.JwtUtil jwt) {
-    this.dao = dao;
-    this.jwt = jwt;
-  }
-
-  public void register(String name, String password, Role role) {
-    if ("admin".equals(name) && role != Role.ADMIN)
-      throw new ResponseStatusException(CONFLICT, "用户名已保留");
-    if (name == null
-        || !name.matches("[A-Za-z0-9_]{3,32}")
-        || password == null
-        || password.length() < 8
-        || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
-      throw new ResponseStatusException(BAD_REQUEST, "检查用户名和密码长度");
-    try {
-      dao.create(name, encoder.encode(password), role);
-    } catch (DuplicateKeyException e) {
-      throw new ResponseStatusException(CONFLICT, "用户名已存在");
+    public AccountService(AccountDao dao, cn.campus.core.util.JwtUtil jwt) {
+        this.dao = dao;
+        this.jwt = jwt;
     }
-  }
 
-  public String login(String name, String password) {
-    String hash = dao.hash(name);
-    if (hash == null || password == null || !encoder.matches(password, hash))
-      throw new ResponseStatusException(UNAUTHORIZED);
-    Account account = dao.named(name);
-    return jwt.issue(new Identity(account.id(), account.role()));
-  }
+    public void register(String name, String password, Role role) {
+        if ("admin".equals(name) && role != Role.ADMIN)
+            throw new ResponseStatusException(CONFLICT, "用户名已保留");
+        if (name == null
+                || !name.matches("[A-Za-z0-9_]{3,32}")
+                || password == null
+                || password.length() < 8
+                || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+            throw new ResponseStatusException(BAD_REQUEST, "检查用户名和密码长度");
+        try {
+            dao.create(name, encoder.encode(password), role);
+        } catch (DuplicateKeyException e) {
+            throw new ResponseStatusException(CONFLICT, "用户名已存在");
+        }
+    }
 
-  public Account account(long id) {
-    return dao.require(id, false);
-  }
+    public String login(String name, String password) {
+        String hash = dao.hash(name);
+        if (hash == null || password == null || !encoder.matches(password, hash))
+            throw new ResponseStatusException(UNAUTHORIZED);
+        Account account = dao.named(name);
+        return jwt.issue(new Identity(account.id(), account.role()));
+    }
 
-  @Transactional
-  public void penalize(long id, String key) {
-    Account old = dao.require(id, true);
-    if (!dao.recordPenaltyOnce(key, id)) return;
-    dao.change(old, new CreditPolicy(old.credit(), old.blocked()).recordNoShow());
-  }
+    public Account account(long id) {
+        return dao.require(id, false);
+    }
 
-  @Transactional
-  public void block(long id, boolean blocked) {
-    Account old = dao.require(id, true);
-    dao.change(old, new CreditPolicy(old.credit(), blocked));
-  }
+    @Transactional
+    public void penalize(long id, String key) {
+        Account old = dao.require(id, true);
+        if (!dao.recordPenaltyOnce(key, id)) return;
+        dao.change(old, new CreditPolicy(old.credit(), old.blocked()).recordNoShow());
+    }
 
-  @org.springframework.context.annotation.Bean
-  org.springframework.boot.ApplicationRunner admin(
-      @org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD}") String password) {
-    return args -> {
-      if (dao.named("admin") == null) register("admin", password, Role.ADMIN);
-    };
-  }
+    @Transactional
+    public void block(long id, boolean blocked) {
+        Account old = dao.require(id, true);
+        dao.change(old, new CreditPolicy(old.credit(), blocked));
+    }
 
-  public cn.campus.core.common.PageResult<Account> page(int page, int size) {
-    return dao.page(page, size);
-  }
+    @org.springframework.context.annotation.Bean
+    org.springframework.boot.ApplicationRunner admin(
+            @org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD}") String password) {
+        return args -> {
+            if (dao.named("admin") == null) register("admin", password, Role.ADMIN);
+        };
+    }
 
-  public void logout(String bearer) {
-    jwt.logout(bearer);
-  }
+    public cn.campus.core.common.PageResult<Account> page(int page, int size) {
+        return dao.page(page, size);
+    }
 
-  public List<UserName> names(List<Long> ids) {
-    return dao.names(ids);
-  }
+    public void logout(String bearer) {
+        jwt.logout(bearer);
+    }
+
+    public List<UserName> names(List<Long> ids) {
+        return dao.names(ids);
+    }
 }

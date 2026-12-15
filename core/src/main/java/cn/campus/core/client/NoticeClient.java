@@ -6,6 +6,6 @@ import org.springframework.web.bind.annotation.*;
 
 @FeignClient(name = "notification")
 public interface NoticeClient {
-  @PostMapping("/internal/notices")
-  void send(@RequestBody Notice notice);
+    @PostMapping("/internal/notices")
+    void send(@RequestBody Notice notice);
 }

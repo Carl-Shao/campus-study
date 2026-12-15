@@ -11,11 +11,11 @@ import org.springframework.web.bind.annotation.*;
 
 @Service
 public record NoticeService(NoticeDao dao) {
-  public void deliver(Notice n) {
-    dao.saveOnce(n);
-  }
+    public void deliver(Notice n) {
+        dao.saveOnce(n);
+    }
 
-  public List<Notice> forStudent(long id) {
-    return dao.inbox(new Inbox(id));
-  }
+    public List<Notice> forStudent(long id) {
+        return dao.inbox(new Inbox(id));
+    }
 }

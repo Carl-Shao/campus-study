@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record NoticeController(NoticeService service) {
-  @GetMapping("/notifications")
-  public Result<List<Notice>> mine(@cn.campus.core.aop.LoginUser long id) {
-    return Result.ok(service.forStudent(id));
-  }
+    @GetMapping("/notifications")
+    public Result<List<Notice>> mine(@cn.campus.core.aop.LoginUser long id) {
+        return Result.ok(service.forStudent(id));
+    }
 }

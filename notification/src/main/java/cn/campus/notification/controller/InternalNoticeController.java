@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record InternalNoticeController(NoticeService service) {
-  @PostMapping("/internal/notices")
-  public Result<Void> deliver(@RequestBody Notice n) {
-    service.deliver(n);
+    @PostMapping("/internal/notices")
+    public Result<Void> deliver(@RequestBody Notice n) {
+        service.deliver(n);
 
-    return Result.ok(null);
-  }
+        return Result.ok(null);
+    }
 }

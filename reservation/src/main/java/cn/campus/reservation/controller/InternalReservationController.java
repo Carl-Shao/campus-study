@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record InternalReservationController(ReservationService service) {
-  @GetMapping("/internal/bookings")
-  public Result<List<Booking>> window(@RequestParam long from, @RequestParam long to) {
-    return Result.ok(service.window(from, to));
-  }
+    @GetMapping("/internal/bookings")
+    public Result<List<Booking>> window(@RequestParam long from, @RequestParam long to) {
+        return Result.ok(service.window(from, to));
+    }
 }

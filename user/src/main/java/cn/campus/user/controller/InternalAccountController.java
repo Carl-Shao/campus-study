@@ -11,20 +11,20 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record InternalAccountController(AccountService service) {
-  @GetMapping("/internal/users/{id}")
-  public Result<Account> account(@PathVariable long id) {
-    return Result.ok(service.account(id));
-  }
+    @GetMapping("/internal/users/{id}")
+    public Result<Account> account(@PathVariable long id) {
+        return Result.ok(service.account(id));
+    }
 
-  @PostMapping("/internal/users/{id}/penalties/{key}")
-  public Result<Void> penalty(@PathVariable long id, @PathVariable String key) {
-    service.penalize(id, key);
+    @PostMapping("/internal/users/{id}/penalties/{key}")
+    public Result<Void> penalty(@PathVariable long id, @PathVariable String key) {
+        service.penalize(id, key);
 
-    return Result.ok(null);
-  }
+        return Result.ok(null);
+    }
 
-  @PostMapping("/internal/users/names")
-  public Result<List<UserName>> names(@RequestBody List<Long> ids) {
-    return Result.ok(service.names(ids));
-  }
+    @PostMapping("/internal/users/names")
+    public Result<List<UserName>> names(@RequestBody List<Long> ids) {
+        return Result.ok(service.names(ids));
+    }
 }

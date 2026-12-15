@@ -20,28 +20,29 @@ import org.springframework.web.servlet.config.annotation.*;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @Import(ApiExceptionHandler.class)
 public class CampusMvc implements WebMvcConfigurer {
-  private final JwtUtil jwt;
+    private final JwtUtil jwt;
 
-  public CampusMvc(JwtUtil jwt) {
+    public CampusMvc(JwtUtil jwt) {
     this.jwt = jwt;
   }
 
-  public void addArgumentResolvers(List<HandlerMethodArgumentResolver> list) {
-    list.add(
-        new HandlerMethodArgumentResolver() {
-          public boolean supportsParameter(MethodParameter p) {
-            return p.hasParameterAnnotation(LoginUser.class)
-                && (p.getParameterType() == long.class || p.getParameterType() == Identity.class);
-          }
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> list) {
+        list.add(
+            new HandlerMethodArgumentResolver() {
+                public boolean supportsParameter(MethodParameter p) {
+                    return p.hasParameterAnnotation(LoginUser.class)
+                    && (p.getParameterType() == long.class || p.getParameterType() == Identity.class);
+                }
 
-          public Object resolveArgument(
-              MethodParameter p,
-              ModelAndViewContainer c,
-              NativeWebRequest req,
-              WebDataBinderFactory b) {
-            Identity user = jwt.verifyBearer(req.getHeader("Authorization"));
-            return p.getParameterType() == Identity.class ? user : user.id();
-          }
-        });
-  }
+                public Object resolveArgument(
+                    MethodParameter p,
+                    ModelAndViewContainer c,
+                    NativeWebRequest req,
+                    WebDataBinderFactory b) {
+                    Identity user = jwt.verifyBearer(req.getHeader("Authorization"));
+                    return p.getParameterType() == Identity.class ? user : user.id();
+                }
+            }
+        );
+    }
 }

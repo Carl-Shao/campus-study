@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public record AccountController(AccountService service) {
-  @GetMapping("/users/me")
-  public Result<Account> me(@cn.campus.core.aop.LoginUser Identity user) {
-    return Result.ok(service.account(user.id()));
-  }
+    @GetMapping("/users/me")
+    public Result<Account> me(@cn.campus.core.aop.LoginUser Identity user) {
+        return Result.ok(service.account(user.id()));
+    }
 }
