@@ -3,6 +3,11 @@ package cn.campus.core.common;
 import cn.campus.core.exception.*;
 import java.util.List;
 
+/**
+ * 分页结果
+ * @author Qi Shao
+ * @date created in 2026/12/14
+ */
 public record PageResult<T>(long total, int page, int size, List<T> items) {
     public static <T> PageResult<T> of(List<T> all, int page, int size) {
         int start = (int) Math.min(all.size(), offset(page, size));

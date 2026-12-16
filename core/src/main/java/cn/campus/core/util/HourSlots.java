@@ -1,8 +1,15 @@
 package cn.campus.core.util;
 
+/**
+ * 整点时段工具
+ * @author Qi Shao
+ * @date created in 2025/12/15
+ *
+ */
 public final class HourSlots {
     private HourSlots() {}
 
+    // 预约以一小时为一个整点时段
     public static final long SECONDS = 3600;
 
     public static boolean aligned(long epochSeconds) {

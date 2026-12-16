@@ -1,3 +1,6 @@
 cn.campus.core.config.JwtConfig
 
 cn.campus.core.config.RedisConfig
+cn.campus.core.config.AdminAuditConfig
+cn.campus.core.config.CampusMvc
+cn.campus.core.config.OpenFeignConfig

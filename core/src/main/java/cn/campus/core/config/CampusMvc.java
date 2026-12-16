@@ -29,11 +29,13 @@ public class CampusMvc implements WebMvcConfigurer {
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> list) {
         list.add(
             new HandlerMethodArgumentResolver() {
+                // 要不要接管参数
                 public boolean supportsParameter(MethodParameter p) {
                     return p.hasParameterAnnotation(LoginUser.class)
                     && (p.getParameterType() == long.class || p.getParameterType() == Identity.class);
                 }
 
+                // 算出参数值
                 public Object resolveArgument(
                     MethodParameter p,
                     ModelAndViewContainer c,
