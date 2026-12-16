@@ -57,8 +57,10 @@ INSERT IGNORE INTO booking_config (id) VALUES (1);
 CREATE TABLE IF NOT EXISTS delivery (
   event_key  VARCHAR(128) NOT NULL COMMENT '通知事件幂等键',
   user_id    BIGINT       NOT NULL COMMENT '接收用户',
-  kind       VARCHAR(32)  NOT NULL COMMENT 'RESERVED/EXPIRED/PENALTY 等',
+  kind       VARCHAR(32)  NOT NULL COMMENT 'RESERVED/EXPIRED/PENALTY/CHECK_IN 等',
   message    VARCHAR(500) NOT NULL COMMENT '通知内容',
+  booking_id BIGINT       NULL COMMENT '关联预约ID',
+  slot       BIGINT       NULL COMMENT '预约时段 Unix 秒',
   retry_count INT         NOT NULL DEFAULT 0 COMMENT '投递重试次数',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (event_key),

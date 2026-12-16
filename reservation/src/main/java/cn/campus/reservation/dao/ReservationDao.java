@@ -46,8 +46,8 @@ public final class ReservationDao {
         cache.invalidateAfterCommit(key(slot));
     }
 
-    public void enqueue(Notice notice) {
-        db.enqueue(notice);
+    public void enqueue(DeliveryEvent event) {
+        db.enqueue(event);
     }
 
     public PageResult<Booking> mine(long id, int page, int size) {
@@ -64,7 +64,7 @@ public final class ReservationDao {
         return db.due(now);
     }
 
-    public List<Notice> pending() {
+    public List<DeliveryEvent> pending() {
         return db.pending();
     }
 

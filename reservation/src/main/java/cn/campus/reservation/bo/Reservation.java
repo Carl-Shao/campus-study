@@ -63,17 +63,30 @@ public record Reservation(
     }
 
     public Notice reservedNotice() {
-        return notice("RESERVED", "预约成功");
+        return reservedEvent().notice();
+    }
+
+    public DeliveryEvent reservedEvent() {
+        return event("RESERVED", "预约成功");
+    }
+
+    public DeliveryEvent checkInEvent() {
+        return event("CHECK_IN", "签到成功");
     }
 
     public List<Notice> expiredNotices() {
-        return List.of(
-                notice("EXPIRED", "超时未签到，座位已释放"),
-                notice("PENALTY", "违约扣分"));
+        return expiredEvents().stream().map(DeliveryEvent::notice).toList();
     }
 
-    private Notice notice(String kind, String message) {
-        return new Notice("booking-" + id + "-" + kind, userId, kind, message + " #" + id);
+    public List<DeliveryEvent> expiredEvents() {
+        return List.of(
+                event("EXPIRED", "超时未签到，座位已释放"),
+                event("PENALTY", "违约扣分"));
+    }
+
+    private DeliveryEvent event(String kind, String message) {
+        return new DeliveryEvent(
+                "booking-" + id + "-" + kind, userId, kind, message + " #" + id, id, slot);
     }
 
     private Reservation with(BookingState state, Long checked, Long left) {

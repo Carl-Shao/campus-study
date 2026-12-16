@@ -48,12 +48,14 @@ public interface BookingMapper {
     List<Booking> window(long from, long to);
 
     @Insert(
-            "insert into delivery(event_key,user_id,kind,message)"
-                    + " values(#{eventKey},#{userId},#{kind},#{message})")
-    void enqueue(Notice notice);
+            "insert into delivery(event_key,user_id,kind,message,booking_id,slot)"
+                    + " values(#{eventKey},#{userId},#{kind},#{message},#{bookingId},#{slot})")
+    void enqueue(DeliveryEvent event);
 
-    @Select("select event_key,user_id,kind,message from delivery order by event_key limit 100")
-    List<Notice> pending();
+    @Select(
+            "select event_key,user_id,kind,message,booking_id,slot from delivery"
+                    + " order by event_key limit 100")
+    List<DeliveryEvent> pending();
 
     @Delete("delete from delivery where event_key=#{key}")
     void delivered(String key);

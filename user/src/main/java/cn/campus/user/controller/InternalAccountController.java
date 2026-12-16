@@ -19,8 +19,23 @@ public record InternalAccountController(AccountService service) {
     }
 
     @PostMapping("/internal/users/{id}/penalties/{key}")
-    public Result<Void> penalty(@PathVariable long id, @PathVariable String key) {
-        service.penalize(id, key);
+    public Result<Void> penalty(
+            @PathVariable long id,
+            @PathVariable String key,
+            @RequestParam(required = false) Long bookingId,
+            @RequestParam(required = false) Long slot) {
+        service.penalize(id, key, bookingId, slot);
+
+        return Result.ok(null);
+    }
+
+    @PostMapping("/internal/users/{id}/check-ins/{key}")
+    public Result<Void> checkIn(
+            @PathVariable long id,
+            @PathVariable String key,
+            @RequestParam(required = false) Long bookingId,
+            @RequestParam(required = false) Long slot) {
+        service.checkIn(id, key, bookingId, slot);
 
         return Result.ok(null);
     }

@@ -1,16 +1,13 @@
 package cn.campus.user.dao;
 
-import static org.springframework.http.HttpStatus.*;
-
 import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
-import cn.campus.core.exception.BusinessException;
-import cn.campus.core.exception.Reason;
 import cn.campus.user.bo.*;
+import cn.campus.user.bo.Account;
 import cn.campus.user.mapper.*;
+import cn.campus.user.mapper.po.AccountPo;
 import java.util.*;
 import org.springframework.stereotype.*;
-import org.springframework.web.bind.annotation.*;
 
 @Component
 public final class AccountDao {
@@ -20,19 +17,17 @@ public final class AccountDao {
         this.db = db;
     }
 
-    public Account require(long id, boolean lock) {
-        var account = lock ? db.lock(id) : db.get(id);
-        if (account == null)
-            throw new BusinessException(
-                    Reason.USER_NOT_FOUND);
-        return account.view();
+    public Account find(long id, boolean lock) {
+        var row = lock ? db.lock(id) : db.get(id);
+        return row == null ? null : row.domain();
     }
 
-    public void change(Account old, CreditPolicy next) {
-        db.save(old.id(), next.credit(), next.blocked());
-        if (!old.blocked() && next.blocked()) {
-            db.enqueue(new Notice(UUID.randomUUID().toString(), old.id(), "BLACKLIST", "账号已列入黑名单"));
-        }
+    public void save(Account account) {
+        db.save(
+                account.id(),
+                account.credit(),
+                account.blocked(),
+                account.consecutiveNoShows());
     }
 
     public void create(String name, String hash, Role role) {
@@ -45,13 +40,31 @@ public final class AccountDao {
 
     public Account named(String name) {
         var row = db.named(name);
-        return row == null ? null : row.view();
+        return row == null ? null : row.domain();
     }
 
-    public boolean recordPenaltyOnce(String key, long id) {
-        if (db.applied(key) > 0) return false;
-        db.mark(key, id);
-        return true;
+    public boolean applied(String key) {
+        return db.applied(key) > 0;
+    }
+
+    public void record(CreditEvent event, int points) {
+        db.recordEvent(
+                event.eventKey(),
+                event.userId(),
+                event.bookingId(),
+                event.slot(),
+                event.kind().name(),
+                points);
+        if (event.kind() == CreditEvent.Kind.NO_SHOW)
+            db.recordPenalty(event.eventKey(), event.userId(), points, "超时未签到");
+    }
+
+    public List<CreditEvent> events(long id) {
+        return db.events(id);
+    }
+
+    public void enqueue(Notice notice) {
+        db.enqueue(notice);
     }
 
     public List<Notice> pending() {
@@ -68,7 +81,7 @@ public final class AccountDao {
                 db.count(),
                 page,
                 size,
-                db.page(size, offset).stream().map(cn.campus.user.mapper.po.AccountPo::view).toList());
+                db.page(size, offset).stream().map(AccountPo::domain).toList());
     }
 
     public List<UserName> names(List<Long> ids) {

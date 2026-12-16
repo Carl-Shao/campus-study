@@ -5,16 +5,17 @@ import static org.springframework.http.HttpStatus.*;
 import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
 import cn.campus.core.util.JwtUtil;
-import cn.campus.user.bo.*;
+import cn.campus.user.bo.Account;
+import cn.campus.user.bo.CreditChange;
+import cn.campus.user.bo.CreditEvent;
+import cn.campus.user.bo.CreditLedger;
 import cn.campus.user.dao.*;
-
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.*;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -53,21 +54,64 @@ public class AccountService {
         return jwt.issue(new Identity(account.id(), account.role()));
     }
 
-    public Account account(long id) {
-        return dao.require(id, false);
+    public cn.campus.core.common.dto.Account account(long id) {
+        return required(dao.find(id, false)).view();
     }
 
     @Transactional
     public void penalize(long id, String key) {
-        Account old = dao.require(id, true);
-        if (!dao.recordPenaltyOnce(key, id)) return;
-        dao.change(old, new CreditPolicy(old.credit(), old.blocked()).recordNoShow());
+        penalize(id, key, null, null);
+    }
+
+    @Transactional
+    public void penalize(long id, String key, Long bookingId, Long slot) {
+        record(CreditEvent.noShow(id, key, bookingId, slot));
+    }
+
+    @Transactional
+    public void checkIn(long id, String key) {
+        checkIn(id, key, null, null);
+    }
+
+    @Transactional
+    public void checkIn(long id, String key, Long bookingId, Long slot) {
+        record(CreditEvent.checkIn(id, key, bookingId, slot));
+    }
+
+    private void record(CreditEvent event) {
+        Account current = required(dao.find(event.userId(), true));
+        if (dao.applied(event.eventKey())) return;
+
+        CreditChange change =
+                new CreditLedger(current, dao.events(event.userId())).record(event);
+        dao.record(change.event(), change.points());
+        dao.save(change.account());
+        if (change.newlyBlocked())
+            dao.enqueue(change.account().blacklistNotice(UUID.randomUUID().toString()));
     }
 
     @Transactional
     public void block(long id, boolean blocked) {
-        Account old = dao.require(id, true);
-        dao.change(old, new CreditPolicy(old.credit(), blocked));
+        Account current = required(dao.find(id, true));
+        Account next = current.blocked(blocked);
+        if (next.equals(current)) return;
+        dao.save(next);
+        if (!current.blocked() && next.blocked())
+            dao.enqueue(next.blacklistNotice(UUID.randomUUID().toString()));
+    }
+
+    private Account required(Account account) {
+        if (account == null) throw new ResponseStatusException(NOT_FOUND, "用户不存在");
+        return account;
+    }
+
+    public PageResult<cn.campus.core.common.dto.Account> page(int page, int size) {
+        PageResult<Account> rows = dao.page(page, size);
+        return new PageResult<>(
+                rows.total(),
+                rows.page(),
+                rows.size(),
+                rows.items().stream().map(Account::view).toList());
     }
 
     @org.springframework.context.annotation.Bean
@@ -76,10 +120,6 @@ public class AccountService {
         return args -> {
             if (dao.named("admin") == null) register("admin", password, Role.ADMIN);
         };
-    }
-
-    public PageResult<Account> page(int page, int size) {
-        return dao.page(page, size);
     }
 
     public void logout(String bearer) {

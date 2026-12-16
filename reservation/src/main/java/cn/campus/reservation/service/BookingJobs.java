@@ -4,6 +4,7 @@ import static org.springframework.http.HttpStatus.*;
 
 import cn.campus.core.client.*;
 import cn.campus.core.common.dto.*;
+import cn.campus.reservation.bo.DeliveryEvent;
 import cn.campus.reservation.dao.*;
 import java.util.*;
 import org.springframework.stereotype.*;
@@ -19,14 +20,25 @@ public record BookingJobs(
 
     @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 3000)
     public void deliver() {
-        for (Notice n : dao.pending()) {
+        for (DeliveryEvent event : dao.pending()) {
             try {
-                if (n.kind().equals("PENALTY")) users.penalty(n.userId(), n.eventKey());
-                else notices.send(n);
-                dao.delivered(n.eventKey());
+                if (event.isPenalty())
+                    users.penalty(
+                            event.userId(),
+                            event.eventKey(),
+                            event.bookingId(),
+                            event.slot());
+                else if (event.isCheckIn())
+                    users.checkIn(
+                            event.userId(),
+                            event.eventKey(),
+                            event.bookingId(),
+                            event.slot());
+                else notices.send(event.notice());
+                dao.delivered(event.eventKey());
             } catch (feign.FeignException e) {
                 org.slf4j.LoggerFactory.getLogger(BookingJobs.class)
-                        .warn("事件 {} 等待重试，HTTP {}", n.eventKey(), e.status());
+                        .warn("事件 {} 等待重试，HTTP {}", event.eventKey(), e.status());
             }
         }
     }

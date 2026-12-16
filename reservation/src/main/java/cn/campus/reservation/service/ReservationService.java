@@ -61,7 +61,7 @@ public class ReservationService {
             throw new BusinessException(
                     Reason.SLOT_TAKEN, "座位 " + seat + " 或该学生在此时段已有预约");
         }
-        dao.enqueue(r.reservedNotice());
+        dao.enqueue(r.reservedEvent());
         return r;
     }
 
@@ -69,6 +69,7 @@ public class ReservationService {
     public Reservation checkIn(long id, long student) {
         Reservation r = locked(id).requireOwner(student).checkIn(now());
         persist(r);
+        dao.enqueue(r.checkInEvent());
         return r;
     }
 
@@ -93,7 +94,7 @@ public class ReservationService {
         Reservation next = current.expire(now());
         if (next == current) return;
         persist(next);
-        next.expiredNotices().forEach(dao::enqueue);
+        next.expiredEvents().forEach(dao::enqueue);
     }
 
     public PageResult<Booking> mine(long id, int page, int size) {
