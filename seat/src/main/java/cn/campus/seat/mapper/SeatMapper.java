@@ -1,6 +1,6 @@
 package cn.campus.seat.mapper;
 
-import cn.campus.core.common.dto.*;
+import cn.campus.seat.bo.StudySeat;
 import java.util.List;
 import org.apache.ibatis.annotations.*;
 
@@ -13,13 +13,14 @@ public interface SeatMapper {
                     + " as room_enabled,r.open_time,r.close_time from seats s join study_rooms r on r.id=s.room_id ";
 
     @Select(VIEW + "order by s.room_id,s.id")
-    List<Seat> list();
+    List<StudySeat> list();
 
     @Select(VIEW + "where s.id=#{id}")
-    Seat get(long id);
+    StudySeat get(long id);
 
-    @Update(
-            "update seats set status=#{status},status_reason=#{reason} where id=#{id} and"
-                    + " (status='MAINTENANCE' or #{status}='MAINTENANCE')")
-    int maintain(long id, SeatStatus status, String reason);
+    @Select(VIEW + "where s.id=#{id} for update")
+    StudySeat lock(long id);
+
+    @Update("update seats set status=#{status},status_reason=#{statusReason} where id=#{id}")
+    void updateStatus(StudySeat seat);
 }

@@ -1,7 +1,9 @@
 package cn.campus.seat.service;
 
 import cn.campus.core.common.dto.*;
+import cn.campus.core.exception.*;
 import cn.campus.core.util.RedisUtil;
+import cn.campus.seat.bo.StudySeat;
 import cn.campus.seat.dao.SeatDao;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -19,16 +21,28 @@ public class SeatService {
     }
 
     public List<Seat> list() {
-        return cache.list(KEY, Seat.class, dao::list);
+        return cache.list(
+                KEY, Seat.class, () -> dao.list().stream().map(StudySeat::view).toList());
     }
 
     public Seat get(long id) {
-        return dao.require(id);
+        return required(id).view();
     }
 
     @Transactional
     public void maintenance(long id, boolean enabled, String reason) {
-        dao.maintenance(id, enabled, reason);
+        StudySeat seat = required(dao.lock(id));
+        StudySeat next = seat.maintenance(enabled, reason);
+        if (next != seat) dao.updateStatus(next);
         cache.invalidateAfterCommit(KEY);
+    }
+
+    private StudySeat required(long id) {
+        return required(dao.find(id));
+    }
+
+    private StudySeat required(StudySeat seat) {
+        if (seat == null) throw new BusinessException(Reason.SEAT_NOT_FOUND);
+        return seat;
     }
 }
