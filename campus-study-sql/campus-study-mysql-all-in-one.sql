@@ -1314,6 +1314,7 @@ CREATE TABLE IF NOT EXISTS bookings (
              NOT NULL DEFAULT 'RESERVED'
              COMMENT '已预约/已签到/已取消/超时释放/已完成',
   checked_at BIGINT      NULL COMMENT '签到时间 Unix 秒',
+  left_at    BIGINT      NULL COMMENT '离座时间 Unix 秒',
   deadline   BIGINT      NOT NULL COMMENT '签到截止时间 Unix 秒，超时自动释放',
   created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

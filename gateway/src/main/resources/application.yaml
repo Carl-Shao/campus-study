@@ -48,7 +48,7 @@ spring:
         - id: bookings
           uri: lb://reservation
           predicates:
-            - Path=/api/reservations/occupancy,/api/reservations,/api/reservations/{id}/cancel,/api/reservations/{id}/check-in
+            - Path=/api/reservations/occupancy,/api/reservations,/api/reservations/{id}/cancel,/api/reservations/{id}/check-in,/api/reservations/{id}/leave,/api/reservations/{id}/check-out
           filters:
             - StripPrefix=1
         - id: inbox

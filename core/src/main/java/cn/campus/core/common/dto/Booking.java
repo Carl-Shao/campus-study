@@ -12,4 +12,5 @@ public record Booking(
     long slot,
     BookingState state,
     Long checkedAt,
+    Long leftAt,
     long deadline) {}

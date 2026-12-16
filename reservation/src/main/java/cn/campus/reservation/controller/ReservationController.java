@@ -41,6 +41,12 @@ public record ReservationController(ReservationService service) {
         return Result.ok(ReservationDto.from(service.cancel(id, student)));
     }
 
+    @PostMapping({"/reservations/{id}/leave", "/reservations/{id}/check-out"})
+    public Result<ReservationDto> leave(
+            @PathVariable long id, @LoginUser long student) {
+        return Result.ok(ReservationDto.from(service.leave(id, student)));
+    }
+
     @GetMapping("/reservations/occupancy")
     public Result<List<Long>> occupied(
             @LoginUser long student, @RequestParam long slot) {

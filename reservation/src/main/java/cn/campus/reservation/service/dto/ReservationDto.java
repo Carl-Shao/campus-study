@@ -10,9 +10,17 @@ public record ReservationDto(
         long slot,
         BookingState state,
         Long checkedAt,
+        Long leftAt,
         long deadline) {
     public static ReservationDto from(Reservation r) {
         return new ReservationDto(
-                r.id(), r.userId(), r.seatId(), r.slot(), r.state(), r.checkedAt(), r.deadline());
+                r.id(),
+                r.userId(),
+                r.seatId(),
+                r.slot(),
+                r.state(),
+                r.checkedAt(),
+                r.leftAt(),
+                r.deadline());
     }
 }

@@ -12,10 +12,16 @@ public record Usage(long occupiedSeconds, long capacitySeconds) {
                 occupiedSeconds + other.occupiedSeconds, capacitySeconds + other.capacitySeconds);
     }
 
-    public static Usage hour(Long checkedAt, long slot, long now) {
+    public Usage addOccupied(Usage other) {
+        return new Usage(occupiedSeconds + other.occupiedSeconds, capacitySeconds);
+    }
+
+    public static Usage hour(Long checkedAt, Long leftAt, long slot, long now) {
         long end = Math.max(slot, Math.min(now, slot + HourSlots.SECONDS));
-        // TODO(练习): 接入提前离座时间后修改占用区间。
-        long occupied = checkedAt == null ? 0 : Math.max(0, end - Math.max(checkedAt, slot));
+        if (checkedAt == null) return new Usage(0, end - slot);
+        long start = Math.max(checkedAt, slot);
+        long stop = leftAt == null ? end : Math.min(end, leftAt);
+        long occupied = Math.max(0, stop - start);
         return new Usage(occupied, end - slot);
     }
 }

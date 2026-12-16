@@ -23,22 +23,28 @@ public record StatisticsService(SeatClient seats, BookingClient bookings, UserCl
                 || to - from > 7 * 24 * HourSlots.SECONDS)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "查询区间须为整点，最多七天");
         List<Seat> catalog = seats.list().data();
-        Map<Key, Long> checkIns = new HashMap<>();
+        long now = java.time.Instant.now().getEpochSecond();
+        Map<Key, Usage> usages = new HashMap<>();
         Map<Long, Long> violations = new HashMap<>();
         for (Booking b : bookings.window(from, to).data()) {
-            if (b.checkedAt() != null) checkIns.put(new Key(b.slot(), b.seatId()), b.checkedAt());
+            if (b.checkedAt() != null) {
+                Usage u = Usage.hour(b.checkedAt(), b.leftAt(), b.slot(), now);
+                usages.merge(new Key(b.slot(), b.seatId()), u, Usage::addOccupied);
+            }
             if (b.state() == BookingState.EXPIRED) violations.merge(b.userId(), 1L, Long::sum);
         }
         List<SeatCell> cells = new ArrayList<>();
         List<RoomCell> rooms = new ArrayList<>();
-        long now = java.time.Instant.now().getEpochSecond();
         for (long slot = from; slot < to; slot += HourSlots.SECONDS) {
             Map<Room, Usage> sums = new LinkedHashMap<>();
             for (Seat seat : catalog) {
-                Usage u =
-                        !seat.roomEnabled() || seat.status() == SeatStatus.MAINTENANCE
-                                ? new Usage(0, 0)
-                                : Usage.hour(checkIns.get(new Key(slot, seat.id())), slot, now);
+                Usage u;
+                if (!seat.roomEnabled() || seat.status() == SeatStatus.MAINTENANCE) {
+                    u = new Usage(0, 0);
+                } else {
+                    u = usages.get(new Key(slot, seat.id()));
+                    if (u == null) u = Usage.hour(null, null, slot, now);
+                }
                 cells.add(new SeatCell(slot, seat, u.occupiedSeconds(), u.capacitySeconds(), u.rate()));
                 sums.merge(
                         new Room(seat.campus(), seat.building(), seat.floorName(), seat.room()),

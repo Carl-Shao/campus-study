@@ -14,7 +14,8 @@ public enum Reason {
     CHECK_IN_CLOSED(41002, 409, "当前状态或时间不允许签到"),
     CANNOT_CANCEL(41003, 409, "预约不能取消"),
     BLACKLISTED(41004, 403, "账号已列入黑名单"),
-    SLOT_TAKEN(41005, 409, "座位或学生已有同一时段的预约");
+    SLOT_TAKEN(41005, 409, "座位或学生已有同一时段的预约"),
+    CANNOT_LEAVE(41006, 409, "当前状态不允许离座");
     public final int code, status;
     public final String message;
 

@@ -12,8 +12,8 @@ public interface BookingMapper {
     long nextId();
 
     @Insert(
-            "insert into bookings(id,user_id,seat_id,slot,state,checked_at,deadline)"
-                    + " values(#{id},#{userId},#{seatId},#{slot},#{state},#{checkedAt},#{deadline})")
+            "insert into bookings(id,user_id,seat_id,slot,state,checked_at,left_at,deadline)"
+                    + " values(#{id},#{userId},#{seatId},#{slot},#{state},#{checkedAt},#{leftAt},#{deadline})")
     void add(ReservationPo r);
 
     @Insert("insert into claims values(#{id},#{seatId},#{userId},#{slot})")
@@ -23,11 +23,13 @@ public interface BookingMapper {
     void release(long id);
 
     @Select(
-            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where id=#{id} for"
-                    + " update")
+            "select id,user_id,seat_id,slot,state,checked_at,left_at,deadline from bookings where"
+                    + " id=#{id} for update")
     ReservationPo lock(long id);
 
-    @Update("update bookings set state=#{state},checked_at=#{checkedAt} where id=#{id}")
+    @Update(
+            "update bookings set state=#{state},checked_at=#{checkedAt},left_at=#{leftAt} where"
+                    + " id=#{id}")
     void update(ReservationPo r);
 
     @Select(
@@ -36,13 +38,13 @@ public interface BookingMapper {
     List<Long> due(long now);
 
     @Select(
-            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where user_id=#{id}"
-                    + " order by id desc limit #{size} offset #{offset}")
+            "select id,user_id,seat_id,slot,state,checked_at,left_at,deadline from bookings where"
+                    + " user_id=#{id} order by id desc limit #{size} offset #{offset}")
     List<Booking> mine(long id, long offset, int size);
 
     @Select(
-            "select id,user_id,seat_id,slot,state,checked_at,deadline from bookings where slot>=#{from}"
-                    + " and slot<#{to}")
+            "select id,user_id,seat_id,slot,state,checked_at,left_at,deadline from bookings where"
+                    + " slot>=#{from} and slot<#{to}")
     List<Booking> window(long from, long to);
 
     @Insert(

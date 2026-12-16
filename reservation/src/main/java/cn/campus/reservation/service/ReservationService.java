@@ -80,6 +80,13 @@ public class ReservationService {
     }
 
     @Transactional
+    public Reservation leave(long id, long student) {
+        Reservation r = locked(id).requireOwner(student).leave(now());
+        persist(r);
+        return r;
+    }
+
+    @Transactional
     public void expire(long id) {
         Reservation current = dao.lock(id);
         if (current == null) return;
