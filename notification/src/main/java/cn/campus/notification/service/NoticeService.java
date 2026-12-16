@@ -1,21 +1,25 @@
 package cn.campus.notification.service;
 
-import static org.springframework.http.HttpStatus.*;
-
 import cn.campus.core.common.dto.*;
 import cn.campus.notification.bo.*;
 import cn.campus.notification.dao.*;
 import java.util.*;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.*;
-import org.springframework.web.bind.annotation.*;
 
 @Service
 public record NoticeService(NoticeDao dao) {
-    public void deliver(Notice n) {
-        dao.saveOnce(n);
+    public void deliver(Notice notice) {
+        NoticeMessage message = NoticeMessage.from(notice);
+        try {
+            dao.insert(message);
+        } catch (DuplicateKeyException alreadyDelivered) {
+            /* 重投使用同一事件编号，按幂等成功处理。 */
+        }
     }
 
     public List<Notice> forStudent(long id) {
-        return dao.inbox(new Inbox(id));
+        Inbox inbox = new Inbox(id);
+        return dao.inbox(inbox).stream().map(NoticeMessage::view).toList();
     }
 }

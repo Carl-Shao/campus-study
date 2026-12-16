@@ -1,6 +1,5 @@
 package cn.campus.notification.mapper;
 
-import cn.campus.core.common.dto.*;
 import cn.campus.notification.bo.*;
 import cn.campus.notification.mapper.po.NoticePo;
 import java.util.List;
@@ -11,7 +10,7 @@ public interface NoticeMapper {
     @Insert(
             "insert into notices(event_key,user_id,kind,message)"
                     + " values(#{eventKey},#{userId},#{kind},#{message})")
-    void add(Notice n);
+    void add(NoticeMessage notice);
 
     @Select(
             "select event_key,user_id,kind,message from notices where user_id=#{owner} order by"

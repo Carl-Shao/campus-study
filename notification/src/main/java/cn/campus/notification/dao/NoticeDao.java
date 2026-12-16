@@ -1,12 +1,10 @@
 package cn.campus.notification.dao;
 
-import static org.springframework.http.HttpStatus.*;
-
-import cn.campus.core.common.dto.*;
+import cn.campus.notification.bo.*;
 import cn.campus.notification.mapper.*;
+import cn.campus.notification.mapper.po.NoticePo;
 import java.util.*;
 import org.springframework.stereotype.*;
-import org.springframework.web.bind.annotation.*;
 
 @Component
 public final class NoticeDao {
@@ -16,15 +14,11 @@ public final class NoticeDao {
         this.db = db;
     }
 
-    public void saveOnce(Notice notice) {
-        try {
-            db.add(notice);
-        } catch (org.springframework.dao.DuplicateKeyException alreadyDelivered) {
-            /* 重投使用同一事件编号。 */
-        }
+    public void insert(NoticeMessage notice) {
+        db.add(notice);
     }
 
-    public List<Notice> inbox(cn.campus.notification.bo.Inbox inbox) {
-        return db.inbox(inbox).stream().map(cn.campus.notification.mapper.po.NoticePo::view).toList();
+    public List<NoticeMessage> inbox(Inbox inbox) {
+        return db.inbox(inbox).stream().map(NoticePo::domain).toList();
     }
 }
