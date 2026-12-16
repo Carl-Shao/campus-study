@@ -2,6 +2,8 @@ package cn.campus.user.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.aop.AuditAction;
+import cn.campus.core.aop.RequireRole;
 import cn.campus.core.common.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.user.service.*;
@@ -9,7 +11,7 @@ import java.util.*;
 import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
-@cn.campus.core.aop.RequireRole(cn.campus.core.common.dto.Role.ADMIN)
+@RequireRole(Role.ADMIN)
 @RestController
 public class AdminAccountController {
     private final AccountService service;
@@ -18,7 +20,7 @@ public class AdminAccountController {
         this.service = service;
     }
 
-    @cn.campus.core.aop.AuditAction("account.blacklist")
+    @AuditAction("account.blacklist")
     @PutMapping("/admin/users/{id}/blacklist")
     public Result<Void> block(@PathVariable long id, @RequestParam boolean blocked) {
         service.block(id, blocked);

@@ -2,9 +2,13 @@ package cn.campus.user.service;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
+import cn.campus.core.util.JwtUtil;
 import cn.campus.user.bo.*;
 import cn.campus.user.dao.*;
+
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -18,9 +22,9 @@ public class AccountService {
     private final AccountDao dao;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    private final cn.campus.core.util.JwtUtil jwt;
+    private final JwtUtil jwt;
 
-    public AccountService(AccountDao dao, cn.campus.core.util.JwtUtil jwt) {
+    public AccountService(AccountDao dao, JwtUtil jwt) {
         this.dao = dao;
         this.jwt = jwt;
     }
@@ -32,7 +36,7 @@ public class AccountService {
                 || !name.matches("[A-Za-z0-9_]{3,32}")
                 || password == null
                 || password.length() < 8
-                || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+                || password.getBytes(StandardCharsets.UTF_8).length > 72)
             throw new ResponseStatusException(BAD_REQUEST, "检查用户名和密码长度");
         try {
             dao.create(name, encoder.encode(password), role);
@@ -74,7 +78,7 @@ public class AccountService {
         };
     }
 
-    public cn.campus.core.common.PageResult<Account> page(int page, int size) {
+    public PageResult<Account> page(int page, int size) {
         return dao.page(page, size);
     }
 

@@ -2,8 +2,10 @@ package cn.campus.reservation.dao;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
 import cn.campus.core.exception.*;
+import cn.campus.core.util.RedisUtil;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.mapper.*;
 import cn.campus.reservation.mapper.po.ReservationPo;
@@ -16,9 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 public final class ReservationDao {
     private final BookingMapper db;
 
-    private final cn.campus.core.util.RedisUtil cache;
+    private final RedisUtil cache;
 
-    public ReservationDao(BookingMapper db, cn.campus.core.util.RedisUtil cache) {
+    public ReservationDao(BookingMapper db, RedisUtil cache) {
         this.cache = cache;
         this.db = db;
     }
@@ -64,9 +66,9 @@ public final class ReservationDao {
         }
     }
 
-    public cn.campus.core.common.PageResult<Booking> mine(long id, int page, int size) {
-        long offset = cn.campus.core.common.PageResult.offset(page, size);
-        return new cn.campus.core.common.PageResult<>(
+    public PageResult<Booking> mine(long id, int page, int size) {
+        long offset = PageResult.offset(page, size);
+        return new PageResult<>(
                 db.countForStudent(id), page, size, db.mine(id, offset, size));
     }
 

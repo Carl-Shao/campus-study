@@ -2,7 +2,10 @@ package cn.campus.user.dao;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
+import cn.campus.core.exception.BusinessException;
+import cn.campus.core.exception.Reason;
 import cn.campus.user.bo.*;
 import cn.campus.user.mapper.*;
 import java.util.*;
@@ -20,8 +23,8 @@ public final class AccountDao {
     public Account require(long id, boolean lock) {
         var account = lock ? db.lock(id) : db.get(id);
         if (account == null)
-            throw new cn.campus.core.exception.BusinessException(
-                    cn.campus.core.exception.Reason.USER_NOT_FOUND);
+            throw new BusinessException(
+                    Reason.USER_NOT_FOUND);
         return account.view();
     }
 
@@ -59,9 +62,9 @@ public final class AccountDao {
         db.delivered(key);
     }
 
-    public cn.campus.core.common.PageResult<Account> page(int page, int size) {
-        long offset = cn.campus.core.common.PageResult.offset(page, size);
-        return new cn.campus.core.common.PageResult<>(
+    public PageResult<Account> page(int page, int size) {
+        long offset = PageResult.offset(page, size);
+        return new PageResult<>(
                 db.count(),
                 page,
                 size,

@@ -2,6 +2,7 @@ package cn.campus.reservation.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.aop.LoginUser;
 import cn.campus.core.common.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.reservation.bo.*;
@@ -15,14 +16,14 @@ import org.springframework.web.bind.annotation.*;
 public record ReservationController(ReservationService service) {
     @PostMapping("/reservations")
     public Result<ReservationDto> create(
-            @cn.campus.core.aop.LoginUser long id,
+            @LoginUser long id,
             @RequestBody cn.campus.reservation.controller.vo.CreateReservationVo body) {
         return Result.ok(ReservationDto.from(service.create(id, body.seatId(), body.slot())));
     }
 
     @GetMapping("/reservations")
     public Result<PageResult<Booking>> mine(
-            @cn.campus.core.aop.LoginUser long id,
+            @LoginUser long id,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "50") int size) {
         return Result.ok(service.mine(id, page, size));
@@ -30,19 +31,19 @@ public record ReservationController(ReservationService service) {
 
     @PostMapping("/reservations/{id}/check-in")
     public Result<ReservationDto> checkIn(
-            @PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
+            @PathVariable long id, @LoginUser long student) {
         return Result.ok(ReservationDto.from(service.checkIn(id, student)));
     }
 
     @PostMapping("/reservations/{id}/cancel")
     public Result<ReservationDto> cancel(
-            @PathVariable long id, @cn.campus.core.aop.LoginUser long student) {
+            @PathVariable long id, @LoginUser long student) {
         return Result.ok(ReservationDto.from(service.cancel(id, student)));
     }
 
     @GetMapping("/reservations/occupancy")
     public Result<List<Long>> occupied(
-            @cn.campus.core.aop.LoginUser long student, @RequestParam long slot) {
+            @LoginUser long student, @RequestParam long slot) {
         return Result.ok(service.occupied(slot));
     }
 }

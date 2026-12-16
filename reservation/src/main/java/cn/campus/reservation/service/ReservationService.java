@@ -3,7 +3,10 @@ package cn.campus.reservation.service;
 import static org.springframework.http.HttpStatus.*;
 
 import cn.campus.core.client.*;
+import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
+import cn.campus.core.exception.*;
+import cn.campus.core.util.HourSlots;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.dao.*;
 import java.util.*;
@@ -46,8 +49,8 @@ public class ReservationService {
         try {
             selected = seats.seat(seat).data();
         } catch (feign.FeignException.NotFound e) {
-            throw new cn.campus.core.exception.BusinessException(
-                    cn.campus.core.exception.Reason.SEAT_NOT_FOUND);
+            throw new BusinessException(
+                    Reason.SEAT_NOT_FOUND);
         }
         policy.check(account, selected, slot);
         Reservation r = Reservation.reserve(dao.allocateId(), student, seat, slot, now(), graceSeconds);
@@ -79,7 +82,7 @@ public class ReservationService {
         dao.event(next, "PENALTY", "违约扣分");
     }
 
-    public cn.campus.core.common.PageResult<Booking> mine(long id, int page, int size) {
+    public PageResult<Booking> mine(long id, int page, int size) {
         return dao.mine(id, page, size);
     }
 
@@ -88,9 +91,9 @@ public class ReservationService {
     }
 
     public List<Long> occupied(long slot) {
-        if (!cn.campus.core.util.HourSlots.aligned(slot))
-            throw new cn.campus.core.exception.BusinessException(
-                    cn.campus.core.exception.Reason.INVALID_SLOT);
+        if (!HourSlots.aligned(slot))
+            throw new BusinessException(
+                    Reason.INVALID_SLOT);
         return dao.occupied(slot);
     }
 }

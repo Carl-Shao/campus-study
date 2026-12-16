@@ -2,6 +2,7 @@ package cn.campus.seat.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import cn.campus.core.aop.LoginUser;
 import cn.campus.core.common.*;
 import cn.campus.core.common.dto.*;
 import cn.campus.seat.service.*;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public record SeatController(SeatService service) {
     @GetMapping("/seats")
-    public Result<List<Seat>> list(@cn.campus.core.aop.LoginUser Identity user) {
+    public Result<List<Seat>> list(@LoginUser Identity user) {
         return Result.ok(service.list());
     }
 }

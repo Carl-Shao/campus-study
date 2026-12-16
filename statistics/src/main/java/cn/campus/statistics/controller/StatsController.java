@@ -1,10 +1,12 @@
 package cn.campus.statistics.controller;
 
+import cn.campus.core.aop.RequireRole;
 import cn.campus.core.common.*;
+import cn.campus.core.common.dto.Role;
 import cn.campus.statistics.service.*;
 import org.springframework.web.bind.annotation.*;
 
-@cn.campus.core.aop.RequireRole(cn.campus.core.common.dto.Role.ADMIN)
+@RequireRole(Role.ADMIN)
 @RestController
 public class StatsController {
     private final StatisticsService service;
