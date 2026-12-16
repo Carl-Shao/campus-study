@@ -10,7 +10,7 @@ public interface SeatMapper {
             "select s.id,r.campus,r.building,r.floor_name,r.room,s.label,s.room_id,case when"
                     + " s.has_power=1 then 'POWER' else 'STANDARD' end as"
                     + " type,s.status,s.seat_code,s.line_no,s.pos_x,s.pos_y,s.rotation,s.status_reason,r.enabled"
-                    + " as room_enabled from seats s join study_rooms r on r.id=s.room_id ";
+                    + " as room_enabled,r.open_time,r.close_time from seats s join study_rooms r on r.id=s.room_id ";
 
     @Select(VIEW + "order by s.room_id,s.id")
     List<Seat> list();

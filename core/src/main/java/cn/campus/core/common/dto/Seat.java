@@ -1,5 +1,7 @@
 package cn.campus.core.common.dto;
 
+import java.time.LocalTime;
+
 /**
  * 座位信息
  * @author Qi Shao
@@ -21,4 +23,6 @@ public record Seat(
     double posY,
     double rotation,
     String statusReason,
-    boolean roomEnabled) {}
+    boolean roomEnabled,
+    LocalTime openTime,
+    LocalTime closeTime) {}

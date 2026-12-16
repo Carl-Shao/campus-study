@@ -3,8 +3,10 @@ package cn.campus.reservation.bo;
 import static org.springframework.http.HttpStatus.*;
 
 import cn.campus.core.common.dto.BookingState;
+import cn.campus.core.common.dto.Notice;
 import cn.campus.core.exception.*;
 import cn.campus.core.util.HourSlots;
+import java.util.*;
 
 public record Reservation(
         long id,
@@ -23,6 +25,11 @@ public record Reservation(
         return new Reservation(id, student, seat, slot, BookingState.RESERVED, null, deadline);
     }
 
+    public Reservation requireOwner(long student) {
+        if (userId != student) throw new BusinessException(Reason.NOT_FOUND);
+        return this;
+    }
+
     public Reservation checkIn(long now) {
         if (!(state == BookingState.RESERVED) || now < slot || now >= deadline)
             throw new BusinessException(Reason.CHECK_IN_CLOSED);
@@ -39,6 +46,24 @@ public record Reservation(
         return (state == BookingState.RESERVED) && now >= deadline
                 ? with(BookingState.EXPIRED, null)
                 : this;
+    }
+
+    public boolean releasesSeat() {
+        return state == BookingState.CANCELLED || state == BookingState.EXPIRED;
+    }
+
+    public Notice reservedNotice() {
+        return notice("RESERVED", "预约成功");
+    }
+
+    public List<Notice> expiredNotices() {
+        return List.of(
+                notice("EXPIRED", "超时未签到，座位已释放"),
+                notice("PENALTY", "违约扣分"));
+    }
+
+    private Notice notice(String kind, String message) {
+        return new Notice("booking-" + id + "-" + kind, userId, kind, message + " #" + id);
     }
 
     private Reservation with(BookingState state, Long checked) {

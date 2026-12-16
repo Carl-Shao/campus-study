@@ -8,6 +8,7 @@ public enum Reason {
     USER_NOT_FOUND(42001, 404, "用户不存在"),
     SEAT_NOT_FOUND(43001, 404, "座位不存在"),
     SEAT_DISABLED(43002, 409, "座位已停用"),
+    SEAT_CLOSED(43003, 403, "不在自习室开放时间"),
     INTERNAL_ERROR(50000, 500, "服务暂时不可用"),
     INVALID_SLOT(41001, 400, "请选择七天内尚未结束的整点时段"),
     CHECK_IN_CLOSED(41002, 409, "当前状态或时间不允许签到"),

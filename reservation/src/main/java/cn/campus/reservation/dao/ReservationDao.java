@@ -1,18 +1,13 @@
 package cn.campus.reservation.dao;
 
-import static org.springframework.http.HttpStatus.*;
-
 import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
-import cn.campus.core.exception.*;
 import cn.campus.core.util.RedisUtil;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.mapper.*;
 import cn.campus.reservation.mapper.po.ReservationPo;
 import java.util.*;
 import org.springframework.stereotype.*;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public final class ReservationDao {
@@ -25,27 +20,11 @@ public final class ReservationDao {
         this.db = db;
     }
 
-    public Reservation owned(long id, long student) {
-        Reservation r = lock(id);
-        if (r == null || r.userId() != student) throw new ResponseStatusException(NOT_FOUND);
-        return r;
-    }
-
-    public void create(Reservation r) {
+    public void insert(Reservation r) {
         var row = ReservationPo.from(r);
-        try {
-            db.claim(row);
-        } catch (org.springframework.dao.DuplicateKeyException e) {
-            throw new BusinessException(Reason.SLOT_TAKEN, "座位 " + r.seatId() + " 或该学生在此时段已有预约");
-        }
+        db.claim(row);
         db.add(row);
         cache.invalidateAfterCommit(key(r.slot()));
-        event(r, "RESERVED", "预约成功");
-    }
-
-    public void event(Reservation r, String kind, String message) {
-        db.enqueue(
-                new Notice("booking-" + r.id() + "-" + kind, r.userId(), kind, message + " #" + r.id()));
     }
 
     public long allocateId() {
@@ -58,12 +37,17 @@ public final class ReservationDao {
         return row == null ? null : row.domain();
     }
 
-    public void save(Reservation next) {
+    public void update(Reservation next) {
         db.update(ReservationPo.from(next));
-        if (next.state() == BookingState.CANCELLED || next.state() == BookingState.EXPIRED) {
-            db.release(next.id());
-            cache.invalidateAfterCommit(key(next.slot()));
-        }
+    }
+
+    public void release(long id, long slot) {
+        db.release(id);
+        cache.invalidateAfterCommit(key(slot));
+    }
+
+    public void enqueue(Notice notice) {
+        db.enqueue(notice);
     }
 
     public PageResult<Booking> mine(long id, int page, int size) {

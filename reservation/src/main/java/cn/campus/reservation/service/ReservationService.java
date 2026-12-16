@@ -1,7 +1,5 @@
 package cn.campus.reservation.service;
 
-import static org.springframework.http.HttpStatus.*;
-
 import cn.campus.core.client.*;
 import cn.campus.core.common.PageResult;
 import cn.campus.core.common.dto.*;
@@ -10,9 +8,9 @@ import cn.campus.core.util.HourSlots;
 import cn.campus.reservation.bo.*;
 import cn.campus.reservation.dao.*;
 import java.util.*;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.*;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 
 @Service
 public class ReservationService {
@@ -52,34 +50,43 @@ public class ReservationService {
             throw new BusinessException(
                     Reason.SEAT_NOT_FOUND);
         }
+        long now = now();
+        if (!HourSlots.bookable(slot, now)) throw new BusinessException(Reason.INVALID_SLOT);
         policy.check(account, selected, slot);
-        Reservation r = Reservation.reserve(dao.allocateId(), student, seat, slot, now(), graceSeconds);
-        dao.create(r);
+        Reservation r =
+                Reservation.reserve(dao.allocateId(), student, seat, slot, now, graceSeconds);
+        try {
+            dao.insert(r);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(
+                    Reason.SLOT_TAKEN, "座位 " + seat + " 或该学生在此时段已有预约");
+        }
+        dao.enqueue(r.reservedNotice());
         return r;
     }
 
     @Transactional
     public Reservation checkIn(long id, long student) {
-        Reservation r = dao.owned(id, student).checkIn(now());
-        dao.save(r);
+        Reservation r = locked(id).requireOwner(student).checkIn(now());
+        persist(r);
         return r;
     }
 
     @Transactional
     public Reservation cancel(long id, long student) {
-        Reservation r = dao.owned(id, student).cancel(now());
-        dao.save(r);
+        Reservation r = locked(id).requireOwner(student).cancel(now());
+        persist(r);
         return r;
     }
 
     @Transactional
     public void expire(long id) {
         Reservation current = dao.lock(id);
+        if (current == null) return;
         Reservation next = current.expire(now());
         if (next == current) return;
-        dao.save(next);
-        dao.event(next, "EXPIRED", "超时未签到，座位已释放");
-        dao.event(next, "PENALTY", "违约扣分");
+        persist(next);
+        next.expiredNotices().forEach(dao::enqueue);
     }
 
     public PageResult<Booking> mine(long id, int page, int size) {
@@ -95,5 +102,16 @@ public class ReservationService {
             throw new BusinessException(
                     Reason.INVALID_SLOT);
         return dao.occupied(slot);
+    }
+
+    private Reservation locked(long id) {
+        Reservation r = dao.lock(id);
+        if (r == null) throw new BusinessException(Reason.NOT_FOUND);
+        return r;
+    }
+
+    private void persist(Reservation next) {
+        dao.update(next);
+        if (next.releasesSeat()) dao.release(next.id(), next.slot());
     }
 }
