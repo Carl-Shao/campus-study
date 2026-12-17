@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY idx_bookings_user (user_id, slot),
+  KEY idx_bookings_user_id (user_id, id),
   KEY idx_bookings_seat_slot (seat_id, slot),
   KEY idx_bookings_due (state, deadline),
   KEY idx_bookings_slot_state (slot, state)
@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS claims (
   slot       BIGINT NOT NULL COMMENT '整点时段 Unix 秒',
   PRIMARY KEY (booking_id),
   UNIQUE KEY uk_claims_seat_slot (seat_id, slot),
-  UNIQUE KEY uk_claims_user_slot (user_id, slot)
+  UNIQUE KEY uk_claims_user_slot (user_id, slot),
+  KEY idx_claims_slot (slot, seat_id)
 ) ENGINE=InnoDB COMMENT='时段占用表，唯一约束防并发抢座，取消/超时时删除';
 
 CREATE TABLE IF NOT EXISTS booking_config (
@@ -50,7 +51,7 @@ CREATE TABLE IF NOT EXISTS booking_config (
   blacklist_credit INT NOT NULL DEFAULT 60 COMMENT '信用分低于此值拉黑',
   blacklist_days  INT NOT NULL DEFAULT 7 COMMENT '拉黑天数',
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT chk_config_grace CHECK (grace_seconds BETWEEN 60 AND 3600)
+  CONSTRAINT chk_config_grace CHECK (grace_seconds BETWEEN 1 AND 3600)
 ) ENGINE=InnoDB COMMENT='预约规则配置，管理员可改，满足超时自动释放配置要求';
 INSERT IGNORE INTO booking_config (id) VALUES (1);
 

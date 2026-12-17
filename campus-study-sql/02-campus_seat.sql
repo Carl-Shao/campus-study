@@ -203,7 +203,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (4,'LIB-1D-17','17',2,5.0,7.3,6.2832,0,'OCCUPIED',NULL),
   (4,'LIB-1D-18','18',2,3.5,7.3,6.2832,0,'FREE',NULL),
   (5,'LIB-2A-01','01',1,-13.25,-11.65,0,1,'OCCUPIED',NULL),
-  (5,'LIB-2A-02','02',1,-11.75,-11.65,0,1,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (5,'LIB-2A-02','02',1,-11.75,-11.65,0,1,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (5,'LIB-2A-03','03',1,-10.25,-11.65,0,1,'OCCUPIED',NULL),
   (5,'LIB-2A-04','04',1,-8.75,-11.65,0,1,'FREE',NULL),
@@ -304,7 +304,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (8,'LIB-2D-24','24',5,5.799,11.675,10.0531,0,'FREE',NULL),
   (8,'LIB-2D-25','25',5,6.417,9.775,11.3097,0,'OCCUPIED',NULL),
   (8,'LIB-2D-26','26',6,4.8,4.0,6.2832,0,'FREE',NULL),
-  (8,'LIB-2D-27','27',6,3.183,5.175,7.5398,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (8,'LIB-2D-27','27',6,3.183,5.175,7.5398,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (8,'LIB-2D-28','28',6,3.801,7.075,8.7965,0,'FREE',NULL),
   (8,'LIB-2D-29','29',6,5.799,7.075,10.0531,0,'OCCUPIED',NULL),
@@ -405,7 +405,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (12,'LIB-3D-13','13',3,13.25,7.65,3.1416,1,'OCCUPIED',NULL),
   (12,'LIB-3D-14','14',3,11.75,7.65,3.1416,1,'FREE',NULL),
   (12,'LIB-3D-15','15',3,10.25,7.65,3.1416,1,'OCCUPIED',NULL),
-  (12,'LIB-3D-16','16',3,8.75,7.65,3.1416,1,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (12,'LIB-3D-16','16',3,8.75,7.65,3.1416,1,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (12,'LIB-3D-17','17',3,7.25,7.65,3.1416,1,'OCCUPIED',NULL),
   (12,'LIB-3D-18','18',3,5.75,7.65,3.1416,1,'FREE',NULL),
@@ -506,7 +506,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (16,'LIB-4D-17','17',5,5.1,8.6,6.2832,0,'FREE',NULL),
   (16,'LIB-4D-18','18',5,3.483,9.775,7.5398,0,'OCCUPIED',NULL),
   (16,'LIB-4D-19','19',5,4.101,11.675,8.7965,0,'FREE',NULL),
-  (16,'LIB-4D-20','20',5,6.099,11.675,10.0531,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (16,'LIB-4D-20','20',5,6.099,11.675,10.0531,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (16,'LIB-4D-21','21',5,6.717,9.775,11.3097,0,'FREE',NULL),
   (16,'LIB-4D-22','22',6,5.1,4.0,6.2832,0,'OCCUPIED',NULL),
@@ -607,7 +607,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (20,'TEA-104-19','19',10,-15.5,6.7,6.2832,0,'MAINTENANCE','座椅损坏，维修中'),
   (20,'TEA-104-20','20',10,-16.5,6.7,6.2832,0,'FREE',NULL),
   (20,'TEA-104-21','21',11,-15.5,5.5,3.1416,0,'OCCUPIED',NULL),
-  (20,'TEA-104-22','22',11,-16.5,5.5,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (20,'TEA-104-22','22',11,-16.5,5.5,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (20,'TEA-104-23','23',12,-15.5,3.5,6.2832,0,'OCCUPIED',NULL),
   (20,'TEA-104-24','24',12,-16.5,3.5,6.2832,0,'FREE',NULL),
@@ -708,7 +708,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (24,'TEA-202-23','23',12,3.8,-3.65,3.1416,0,'FREE',NULL),
   (24,'TEA-202-24','24',12,4.6,-3.65,3.1416,0,'MAINTENANCE','座椅损坏，维修中'),
   (25,'TEA-203-01','01',1,7.5,-8.7,0,0,'FREE',NULL),
-  (25,'TEA-203-02','02',1,8.5,-8.7,0,0,'MAINTENANCE','座椅损坏，维修中') ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (25,'TEA-203-02','02',1,8.5,-8.7,0,0,'MAINTENANCE','座椅损坏，维修中') ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (25,'TEA-203-03','03',2,7.5,-6.7,3.1416,0,'FREE',NULL),
   (25,'TEA-203-04','04',2,8.5,-6.7,3.1416,0,'OCCUPIED',NULL),
@@ -809,7 +809,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (29,'TEA-301-03','03',2,-16.5,-6.7,3.1416,0,'FREE',NULL),
   (29,'TEA-301-04','04',2,-15.5,-6.7,3.1416,0,'FREE',NULL),
   (29,'TEA-301-05','05',3,-16.5,-5.5,0,0,'MAINTENANCE','座椅损坏，维修中'),
-  (29,'TEA-301-06','06',3,-15.5,-5.5,0,0,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (29,'TEA-301-06','06',3,-15.5,-5.5,0,0,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (29,'TEA-301-07','07',4,-16.5,-3.5,3.1416,0,'MAINTENANCE','座椅损坏，维修中'),
   (29,'TEA-301-08','08',4,-15.5,-3.5,3.1416,0,'FREE',NULL),
@@ -910,7 +910,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (33,'TEA-305-07','07',4,-3.8,7.45,6.2832,0,'FREE',NULL),
   (33,'TEA-305-08','08',4,-4.6,7.45,6.2832,0,'MAINTENANCE','座椅损坏，维修中'),
   (33,'TEA-305-09','09',5,4.6,5.55,6.2832,0,'FREE',NULL),
-  (33,'TEA-305-10','10',5,3.8,5.55,6.2832,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (33,'TEA-305-10','10',5,3.8,5.55,6.2832,0,'OCCUPIED',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (33,'TEA-305-11','11',6,1.8,5.55,6.2832,0,'FREE',NULL),
   (33,'TEA-305-12','12',6,1.0,5.55,6.2832,0,'OCCUPIED',NULL),
@@ -1011,7 +1011,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (37,'TEA-403-11','11',6,10.2,-5.55,3.1416,0,'FREE',NULL),
   (37,'TEA-403-12','12',6,11.0,-5.55,3.1416,0,'FREE',NULL),
   (37,'TEA-403-13','13',7,13.0,-5.55,3.1416,0,'MAINTENANCE','座椅损坏，维修中'),
-  (37,'TEA-403-14','14',7,13.8,-5.55,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (37,'TEA-403-14','14',7,13.8,-5.55,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (37,'TEA-403-15','15',8,15.8,-5.55,3.1416,0,'OCCUPIED',NULL),
   (37,'TEA-403-16','16',8,16.6,-5.55,3.1416,0,'FREE',NULL),
@@ -1112,7 +1112,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (41,'TEA-501-15','15',8,-12.4,-4.85,3.1416,0,'FREE',NULL),
   (41,'TEA-501-16','16',8,-11.6,-4.85,3.1416,0,'FREE',NULL),
   (41,'TEA-501-17','17',9,-8.8,-4.85,3.1416,0,'FREE',NULL),
-  (41,'TEA-501-18','18',9,-8.0,-4.85,3.1416,0,'MAINTENANCE','座椅损坏，维修中') ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (41,'TEA-501-18','18',9,-8.0,-4.85,3.1416,0,'MAINTENANCE','座椅损坏，维修中') ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (41,'TEA-501-19','19',10,-16.0,-3.25,3.1416,0,'FREE',NULL),
   (41,'TEA-501-20','20',10,-15.2,-3.25,3.1416,0,'MAINTENANCE','座椅损坏，维修中'),
@@ -1213,7 +1213,7 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (45,'TEA-505-19','19',10,-3.5,6.7,6.2832,0,'MAINTENANCE','座椅损坏，维修中'),
   (45,'TEA-505-20','20',10,-4.5,6.7,6.2832,0,'FREE',NULL),
   (45,'TEA-505-21','21',11,-3.5,5.5,3.1416,0,'MAINTENANCE','座椅损坏，维修中'),
-  (45,'TEA-505-22','22',11,-4.5,5.5,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (45,'TEA-505-22','22',11,-4.5,5.5,3.1416,0,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
 INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_power,status,status_reason) VALUES
   (45,'TEA-505-23','23',12,-3.5,3.5,6.2832,0,'OCCUPIED',NULL),
   (45,'TEA-505-24','24',12,-4.5,3.5,6.2832,0,'FREE',NULL),
@@ -1240,4 +1240,4 @@ INSERT INTO seats (room_id,seat_code,label,line_no,pos_x,pos_y,rotation,has_powe
   (46,'TEA-506-21','21',11,12.4,3.25,6.2832,0,'FREE',NULL),
   (46,'TEA-506-22','22',11,11.6,3.25,6.2832,0,'FREE',NULL),
   (46,'TEA-506-23','23',12,8.8,3.25,6.2832,0,'FREE',NULL),
-  (46,'TEA-506-24','24',12,8.0,3.25,6.2832,0,'FREE',NULL) ON DUPLICATE KEY UPDATE status=VALUES(status),pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);
+  (46,'TEA-506-24','24',12,8.0,3.25,6.2832,0,'FREE',NULL) ON DUPLICATE KEY UPDATE pos_x=VALUES(pos_x),pos_y=VALUES(pos_y),rotation=VALUES(rotation);

@@ -18,5 +18,5 @@ CREATE TABLE IF NOT EXISTS notices (
   read_at    DATETIME     NULL COMMENT '阅读时间',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (event_key),
-  KEY idx_notices_user_read (user_id, is_read, created_at)
+  KEY idx_notices_user_created (user_id, created_at)
 ) ENGINE=InnoDB COMMENT='站内通知表';

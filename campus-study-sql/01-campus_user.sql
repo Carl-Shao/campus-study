@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS account_events (
   points     INT          NOT NULL DEFAULT 0 COMMENT '本次事件实际扣分',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (event_key),
-  KEY idx_account_events_user_slot (user_id, slot, booking_id)
+  KEY idx_account_events_user_slot (user_id, slot, booking_id, event_key)
 ) ENGINE=InnoDB COMMENT='账号信用事件账本，按预约时段重算连续违约';
 
 CREATE TABLE IF NOT EXISTS pending_notice (
