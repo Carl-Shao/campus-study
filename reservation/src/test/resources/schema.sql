@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS claims;
 DROP TABLE IF EXISTS delivery;
 DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS booking_sequence;
+DROP TABLE IF EXISTS booking_config;
 
 CREATE TABLE bookings (
   id BIGINT PRIMARY KEY,
@@ -42,3 +43,10 @@ CREATE TABLE booking_sequence (
 );
 
 INSERT INTO booking_sequence(id, current_id) VALUES (1, 0);
+
+CREATE TABLE booking_config (
+  id INT PRIMARY KEY,
+  grace_seconds INT NOT NULL DEFAULT 900
+);
+
+INSERT INTO booking_config(id, grace_seconds) VALUES (1, 900);

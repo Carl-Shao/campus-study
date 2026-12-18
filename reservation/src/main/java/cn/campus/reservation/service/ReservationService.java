@@ -27,15 +27,6 @@ public class ReservationService {
         this.seats = seats;
     }
 
-    @org.springframework.beans.factory.annotation.Value("${booking.grace-seconds:900}")
-    private int graceSeconds;
-
-    @jakarta.annotation.PostConstruct
-    void validatePolicy() {
-        if (graceSeconds < 1 || graceSeconds > 3600)
-            throw new IllegalArgumentException("booking.grace-seconds must be 1..3600");
-    }
-
     private long now() {
         return java.time.Instant.now().getEpochSecond();
     }
@@ -54,7 +45,7 @@ public class ReservationService {
         if (!HourSlots.bookable(slot, now)) throw new BusinessException(Reason.INVALID_SLOT);
         policy.check(account, selected, slot);
         Reservation r =
-                Reservation.reserve(dao.allocateId(), student, seat, slot, now, graceSeconds);
+                Reservation.reserve(dao.allocateId(), student, seat, slot, now, dao.graceSeconds());
         try {
             dao.insert(r);
         } catch (DuplicateKeyException e) {
@@ -110,6 +101,18 @@ public class ReservationService {
             throw new BusinessException(
                     Reason.INVALID_SLOT);
         return dao.occupied(slot);
+    }
+
+    public int graceSeconds() {
+        return dao.graceSeconds();
+    }
+
+    @Transactional
+    public void updateGraceSeconds(int seconds) {
+        if (seconds < 1 || seconds > 3600)
+            throw new BusinessException(
+                    Reason.INVALID_PARAMETER, "签到宽限时间必须在 1~3600 秒之间");
+        dao.updateGraceSeconds(seconds);
     }
 
     private Reservation locked(long id) {

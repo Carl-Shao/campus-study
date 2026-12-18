@@ -26,10 +26,10 @@ python3 smoke.py
 
 ### 验证超时释放
 
-停止普通实例后，在独立的数据目录运行下列命令。保留前面导出的管理员密码。验收脚本会等候超时，核对信用分从 100 降至 90、超时通知、违约排行及同座位重新预约。尽量避开整点前最后半分钟，以免测试执行过程中跨时段。
+停止普通实例后，在独立的数据目录运行下列命令。保留前面导出的管理员密码。验收脚本会通过管理员接口把签到宽限临时改为 8 秒，等候超时后核对信用分从 100 降至 90、超时通知、违约排行及同座位重新预约，最后恢复默认值。尽量避开整点前最后半分钟，以免测试执行过程中跨时段。
 
 ```bash
-CAMPUS_STATE="$PWD/.timeout-demo" BOOKING_GRACE_SECONDS=8 python3 run_local.py
+CAMPUS_STATE="$PWD/.timeout-demo" python3 run_local.py
 # 在另一个已导出 ADMIN_PASSWORD 的终端执行
 TEST_TIMEOUT=1 python3 smoke.py
 ```
@@ -91,7 +91,7 @@ Gateway 采用响应式 WebClient 做鉴权。业务服务之间采用 OpenFeign
 ## 默认业务口径
 
 - 预约入参 slot 是 **Unix 秒**，必须能被 3600 整除。按一小时一段预约，最远提前七天。允许预约当前尚未结束的时段，被释放的座位可以重新预约。
-- 状态从 BOOKED 转到 CHECKED_IN、CANCELLED 或 EXPIRED。签到从时段开始生效，到截止时刻前有效。提前预约的截止时刻是开场后 15 分钟；当场预约有自己的 15 分钟窗口，最晚到该时段结束。已签到的座位占用至本时段结束。下一时段有独立占用记录。
+- 状态从 BOOKED 转到 CHECKED_IN、CANCELLED 或 EXPIRED。签到从时段开始生效，到截止时刻前有效。提前预约的截止时刻是开场后的签到宽限时间；当场预约有自己的宽限窗口，最晚到该时段结束。宽限时间默认 900 秒，管理员可通过 `PUT /api/admin/booking-config` 修改，修改只影响之后创建的预约。已签到的座位占用至本时段结束。下一时段有独立占用记录。
 - 初始信用 100，每次超时扣 10，最低 0。信用低于 60 自动拉黑。管理员可手工拉黑或解除。黑名单限制新预约，学生仍可登录、查看通知和既有预约。
 - 热力数据逐小时返回。占用秒数从签到算到时段结束或当前时刻，分母是本小时已经过的秒数。未来时段分母为零，rate 返回 0。自习室利用率为该室各座位占用秒数之和除以可用秒数之和。相同房间号按完整地址区分。违约排行按区间内 EXPIRED 次数降序，同分按用户 ID 升序。
 - 座位层级保存在完整地址中。基础版按当前座位目录统计历史，适合固定布局。若要追踪开馆时间、扩容或撤座后的历史利用率，可为房间和座位增加有效期。
@@ -109,6 +109,8 @@ Gateway 采用响应式 WebClient 做鉴权。业务服务之间采用 OpenFeign
 | PUT /api/admin/users/{id}/blacklist?blocked=true | 管理员拉黑，false 为解除 |
 | GET /api/seats | 查看五级座位目录 |
 | POST /api/admin/seats | 管理员新增，`{"campus":"主校区","building":"图书馆","floorName":"2F","room":"202","label":"B01"}` |
+| GET /api/admin/booking-config | 管理员查看签到宽限时间，返回 `{"graceSeconds":900}` |
+| PUT /api/admin/booking-config | 管理员修改签到宽限时间，`{"graceSeconds":600}`，范围 1～3600 秒 |
 | POST /api/reservations | `{"seatId":1,"slot":整点Unix秒}`，返回预约 ID、状态和签到截止时刻 |
 | GET /api/reservations | 查看自己的预约 |
 | POST /api/reservations/{id}/check-in | 开场后签到 |

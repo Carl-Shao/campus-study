@@ -45,6 +45,12 @@ spring:
             - Path=/api/admin/seats/{id}/maintenance
           filters:
             - StripPrefix=1
+        - id: admin-booking-config
+          uri: lb://reservation
+          predicates:
+            - Path=/api/admin/booking-config
+          filters:
+            - StripPrefix=1
         - id: bookings
           uri: lb://reservation
           predicates:

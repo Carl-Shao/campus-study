@@ -82,7 +82,11 @@ public class ReservationServiceTest {
     }
 
     private Seat seat(long id, SeatStatus status, boolean enabled) {
-        int hour = Instant.ofEpochSecond(slot).atZone(ZONE).getHour();
+        return seatAt(id, status, enabled, slot);
+    }
+
+    private Seat seatAt(long id, SeatStatus status, boolean enabled, long at) {
+        int hour = Instant.ofEpochSecond(at).atZone(ZONE).getHour();
         LocalTime open = LocalTime.of(hour, 0);
         LocalTime close = hour == 23 ? LocalTime.MIDNIGHT : LocalTime.of(hour + 1, 0);
         return new Seat(
@@ -122,6 +126,38 @@ public class ReservationServiceTest {
         assertEquals(1, pending.size());
         assertEquals("booking-" + r.id() + "-RESERVED", pending.get(0).eventKey());
         assertEquals(1L, pending.get(0).userId());
+    }
+
+    @Test
+    public void createUsesConfiguredGraceSecondsTest() {
+        jdbc.update("update booking_config set grace_seconds=300 where id=1");
+        long futureSlot = slot + 3600;
+        when(seats.seat(10L))
+                .thenReturn(Result.ok(seatAt(10L, SeatStatus.FREE, true, futureSlot)));
+
+        Reservation r = service.create(1L, 10L, futureSlot);
+
+        assertEquals(futureSlot + 300, r.deadline());
+    }
+
+    @Test
+    public void updateGraceSecondsDoesNotChangeExistingDeadlineTest() {
+        Reservation r = service.create(1L, 10L, slot);
+        long deadline = r.deadline();
+
+        service.updateGraceSeconds(300);
+
+        assertEquals(deadline, dao.lock(r.id()).deadline());
+    }
+
+    @Test
+    public void updateInvalidGraceSecondsTest() {
+        BusinessException ex =
+                assertThrows(BusinessException.class, () -> service.updateGraceSeconds(0));
+        assertEquals(Reason.INVALID_PARAMETER, ex.reason);
+
+        ex = assertThrows(BusinessException.class, () -> service.updateGraceSeconds(3601));
+        assertEquals(Reason.INVALID_PARAMETER, ex.reason);
     }
 
     @Test

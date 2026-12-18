@@ -52,6 +52,7 @@ def main():
     seat = next(s["id"] for s in call("GET", "/api/seats", token=alice) if s["status"] != "MAINTENANCE")
     tomorrow = time.localtime(time.time() + 86400 * 3)
     slot = int(time.mktime((tomorrow.tm_year, tomorrow.tm_mon, tomorrow.tm_mday, 10, 0, 0, 0, 0, -1)))
+    now = int(time.time()) // 3600 * 3600
     future = {"seatId": seat, "slot": slot}
     call("POST", "/api/reservations", dict(future, seatId=-1), alice, 404)
     invalid = call("POST", "/api/reservations", dict(future, slot=slot + 1), alice, 400)
@@ -94,17 +95,17 @@ def main():
     assert 0 < cell["rate"] == room["rate"] <= 1
     until(lambda: any(n["kind"] == "RESERVED" for n in call("GET", "/api/notifications", token=alice)))
     if os.getenv("TEST_TIMEOUT") == "1":
-        # Start reservation with BOOKING_GRACE_SECONDS=8 for this scenario.
-        address["label"] = "A02"
-        call("POST", "/api/admin/seats", address, admin)
+        # 通过管理员接口把签到宽限改成 8 秒，再预约另一个空闲座位等待超时。
+        call("PUT", "/api/admin/booking-config", {"graceSeconds": 8}, admin)
         second = next(s["id"] for s in call("GET", "/api/seats", token=bob)
-                      if s["room"] == SUFFIX and s["label"] == "A02")
+                      if s["status"] == "FREE" and s["id"] != seat)
         call("POST", "/api/reservations", dict(current, seatId=second), bob)
         until(lambda: call("GET", "/api/users/me", token=bob)["credit"] == 90)
         until(lambda: any(n["kind"] == "EXPIRED" for n in call("GET", "/api/notifications", token=bob)))
         bob_id = call("GET", "/api/users/me", token=bob)["id"]
         assert any(v["userId"] == bob_id and v["count"] == 1 for v in call("GET", stats, token=admin)["violations"])
         call("POST", "/api/reservations", dict(current, seatId=second), bob)
+        call("PUT", "/api/admin/booking-config", {"graceSeconds": 900}, admin)
     print("PASS: gateway, accounts, seat conflict, cancellation, check-in, Feign, statistics, inbox"
           + (", expiry, penalty and release" if os.getenv("TEST_TIMEOUT") == "1" else ""))
 

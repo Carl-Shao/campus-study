@@ -79,4 +79,13 @@ public final class ReservationDao {
     public List<Long> occupied(long slot) {
         return cache.list(key(slot), Long.class, () -> db.occupied(slot));
     }
+
+    public int graceSeconds() {
+        Integer seconds = db.graceSeconds();
+        return seconds == null ? 900 : seconds;
+    }
+
+    public int updateGraceSeconds(int seconds) {
+        return db.updateGraceSeconds(seconds);
+    }
 }

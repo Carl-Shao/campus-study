@@ -68,4 +68,10 @@ public interface BookingMapper {
 
     @Select("select seat_id from claims where slot=#{slot} order by seat_id")
     List<Long> occupied(long slot);
+
+    @Select("select grace_seconds from booking_config where id=1")
+    Integer graceSeconds();
+
+    @Update("update booking_config set grace_seconds=#{seconds} where id=1")
+    int updateGraceSeconds(@Param("seconds") int seconds);
 }

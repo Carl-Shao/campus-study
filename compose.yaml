@@ -112,9 +112,7 @@ services:
       context: .
       args:
         MODULE: reservation
-    environment:
-      <<: *app-env
-      BOOKING_GRACE_SECONDS: "${BOOKING_GRACE_SECONDS:-900}"
+    environment: *app-env
     depends_on: *app-depends
 
   statistics:
