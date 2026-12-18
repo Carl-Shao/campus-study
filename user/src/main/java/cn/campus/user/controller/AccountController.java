@@ -11,7 +11,13 @@ import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public record AccountController(AccountService service) {
+public class AccountController {
+    private final AccountService service;
+
+    public AccountController(AccountService service) {
+        this.service = service;
+    }
+
     @GetMapping("/users/me")
     public Result<Account> me(@LoginUser Identity user) {
         return Result.ok(service.account(user.id()));

@@ -11,7 +11,13 @@ import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public record NoticeController(NoticeService service) {
+public class NoticeController {
+    private final NoticeService service;
+
+    public NoticeController(NoticeService service) {
+        this.service = service;
+    }
+
     @GetMapping("/notifications")
     public Result<List<Notice>> mine(@LoginUser long id) {
         return Result.ok(service.forStudent(id));

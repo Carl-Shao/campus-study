@@ -15,7 +15,13 @@ import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public record AuthController(AccountService service) {
+public class AuthController {
+    private final AccountService service;
+
+    public AuthController(AccountService service) {
+        this.service = service;
+    }
+
     @PostMapping("/auth/register")
     public Result<Void> register(
             @Valid @RequestBody CredentialsVo body) {

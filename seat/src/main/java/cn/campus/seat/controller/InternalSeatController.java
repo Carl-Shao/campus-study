@@ -12,7 +12,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequireRole(Role.ADMIN)
-public record InternalSeatController(SeatService service) {
+public class InternalSeatController {
+    private final SeatService service;
+
+    public InternalSeatController(SeatService service) {
+        this.service = service;
+    }
+
     @GetMapping("/internal/seats")
     public Result<List<Seat>> list() {
         return Result.ok(service.list());

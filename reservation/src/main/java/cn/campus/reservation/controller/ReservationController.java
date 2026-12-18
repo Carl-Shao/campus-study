@@ -13,7 +13,13 @@ import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public record ReservationController(ReservationService service) {
+public class ReservationController {
+    private final ReservationService service;
+
+    public ReservationController(ReservationService service) {
+        this.service = service;
+    }
+
     @PostMapping("/reservations")
     public Result<ReservationDto> create(
             @LoginUser long id,

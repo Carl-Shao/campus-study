@@ -1,4 +1,80 @@
+# 校园自习室座位预约系统 — 一键部署
+# 9 个容器: gateway + 5 个业务服务 + MySQL + Redis + Nacos
+# 用法: cp .env.example .env 并改掉里面的密码, 然后 docker compose up --build
+# 前端只连 gateway 的 8080; 业务服务端口不对外暴露, 靠 Nacos 服务发现互找。
+
+x-app-env: &app-env
+  JAVA_TOOL_OPTIONS: "-Xmx192m"
+  NACOS_ADDR: nacos:8848
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  MYSQL_USER: campus
+  MYSQL_PASSWORD: "${MYSQL_PASSWORD:?请在 .env 里设置 MYSQL_PASSWORD}"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  JWT_SECRET: "${JWT_SECRET:?请在 .env 里设置 JWT_SECRET}"
+
+x-depends: &app-depends
+  mysql:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  nacos:
+    condition: service_healthy
+
 services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?请在 .env 里设置 MYSQL_ROOT_PASSWORD}"
+      # entrypoint 会先建好 campus 账号, 再按文件名顺序跑 initdb 里的脚本,
+      # 所以 deploy/grants.sql 里只有 GRANT 没有 CREATE USER 也能生效。
+      MYSQL_USER: campus
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?请在 .env 里设置 MYSQL_PASSWORD}"
+    ports:
+      # 宿主机用 3307, 避开 Windows 上已占 3306 的 MySQL
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 只在数据卷为空的第一次启动时执行: 建 4 个库 + 1126 个座位种子数据
+      - ./campus-study-sql/campus-study-mysql-all-in-one.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./deploy/grants.sql:/docker-entrypoint-initdb.d/02-grants.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    environment:
+      MODE: standalone
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+      JVM_XMN: 128m
+    ports:
+      - "127.0.0.1:8848:8848"
+      - "127.0.0.1:9848:9848"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
   gateway:
     build:
       context: .
@@ -6,55 +82,57 @@ services:
         MODULE: gateway
     environment:
       JAVA_TOOL_OPTIONS: "-Xmx192m"
+      NACOS_ADDR: nacos:8848
     ports:
       - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      nacos:
+        condition: service_healthy
+
   user:
     build:
       context: .
       args:
         MODULE: user
     environment:
-      JAVA_TOOL_OPTIONS: "-Xmx192m"
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
-    volumes:
-      - user-data:/app/data
+      <<: *app-env
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?请在 .env 里设置 ADMIN_PASSWORD}"
+    depends_on: *app-depends
+
   seat:
     build:
       context: .
       args:
         MODULE: seat
-    environment:
-      JAVA_TOOL_OPTIONS: "-Xmx192m"
-    volumes:
-      - seat-data:/app/data
+    environment: *app-env
+    depends_on: *app-depends
+
   reservation:
     build:
       context: .
       args:
         MODULE: reservation
     environment:
-      JAVA_TOOL_OPTIONS: "-Xmx192m"
+      <<: *app-env
       BOOKING_GRACE_SECONDS: "${BOOKING_GRACE_SECONDS:-900}"
-    volumes:
-      - reservation-data:/app/data
+    depends_on: *app-depends
+
   statistics:
     build:
       context: .
       args:
         MODULE: statistics
-    environment:
-      JAVA_TOOL_OPTIONS: "-Xmx192m"
+    environment: *app-env
+    depends_on: *app-depends
+
   notification:
     build:
       context: .
       args:
         MODULE: notification
-    environment:
-      JAVA_TOOL_OPTIONS: "-Xmx192m"
-    volumes:
-      - notification-data:/app/data
+    environment: *app-env
+    depends_on: *app-depends
+
 volumes:
-  user-data:
-  seat-data:
-  reservation-data:
-  notification-data:
+  mysql-data:
+  redis-data:

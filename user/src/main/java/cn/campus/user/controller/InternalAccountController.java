@@ -12,7 +12,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequireRole(Role.ADMIN)
-public record InternalAccountController(AccountService service) {
+public class InternalAccountController {
+    private final AccountService service;
+
+    public InternalAccountController(AccountService service) {
+        this.service = service;
+    }
+
     @GetMapping("/internal/users/{id}")
     public Result<Account> account(@PathVariable long id) {
         return Result.ok(service.account(id));

@@ -11,7 +11,13 @@ import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public record SeatController(SeatService service) {
+public class SeatController {
+    private final SeatService service;
+
+    public SeatController(SeatService service) {
+        this.service = service;
+    }
+
     @GetMapping("/seats")
     public Result<List<Seat>> list(@LoginUser Identity user) {
         return Result.ok(service.list());

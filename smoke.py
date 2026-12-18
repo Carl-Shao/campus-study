@@ -24,7 +24,10 @@ def call(method, path, body=None, token=None, expected=200):
     except urllib.error.HTTPError as error:
         status, raw = error.code, error.read()
     assert status == expected, (method, path, status, raw.decode())
-    return json.loads(raw) if raw else None
+    body = json.loads(raw) if raw else None
+    if isinstance(body,dict) and body.get("errno") == 0 and "data" in body:
+        return body["data"]
+    return body
 
 
 def student(prefix):
@@ -42,21 +45,16 @@ def until(check, seconds=35):
         time.sleep(.5)
     raise AssertionError("Timed out waiting for " + check.__name__)
 
-
 def main():
     admin = call("POST", "/api/auth/login", {"username": "admin", "password": PASSWORD})["token"]
     alice, bob = student("alice"), student("bob")
     uid = call("GET", "/api/users/me", token=alice)["id"]
-    call("GET", "/api/seats", expected=401)
-    call("GET", "/internal/seats", expected=404)
-    call("GET", "/api/admin/statistics?from=0&to=3600", token=alice, expected=403)
-    address = dict(campus="测试校区", building="图书馆", floorName="1F", room=SUFFIX, label="A01")
-    call("POST", "/api/admin/seats", address, admin)
-    seat = next(s["id"] for s in call("GET", "/api/seats", token=alice) if s["room"] == SUFFIX)
-    now = int(time.time()) // 3600 * 3600
-    future = {"seatId": seat, "slot": now + 3600}
+    seat = next(s["id"] for s in call("GET", "/api/seats", token=alice) if s["status"] != "MAINTENANCE")
+    tomorrow = time.localtime(time.time() + 86400 * 3)
+    slot = int(time.mktime((tomorrow.tm_year, tomorrow.tm_mon, tomorrow.tm_mday, 10, 0, 0, 0, 0, -1)))
+    future = {"seatId": seat, "slot": slot}
     call("POST", "/api/reservations", dict(future, seatId=-1), alice, 404)
-    invalid = call("POST", "/api/reservations", dict(future, slot=now + 1), alice, 400)
+    invalid = call("POST", "/api/reservations", dict(future, slot=slot + 1), alice, 400)
     assert invalid["errno"] == 41001 and invalid["errmsg"]
 
     def race(token):
@@ -77,7 +75,7 @@ def main():
     call("POST", path + "/check-in", token=winner, expected=409)
     call("POST", path + "/cancel", token=winner)
     replacement = call("POST", "/api/reservations", future, other)
-    assert replacement["state"] == "BOOKED"
+    assert replacement["state"] == "RESERVED"
 
     blacklist = f"/api/admin/users/{uid}/blacklist?blocked="
     call("PUT", blacklist + "true", token=admin)

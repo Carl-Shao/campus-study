@@ -13,7 +13,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequireRole(Role.ADMIN)
-public record InternalReservationController(ReservationService service) {
+public class InternalReservationController {
+    private final ReservationService service;
+
+    public InternalReservationController(ReservationService service) {
+        this.service = service;
+    }
+
     @GetMapping("/internal/bookings")
     public Result<List<Booking>> window(@RequestParam long from, @RequestParam long to) {
         return Result.ok(service.window(from, to));
