@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+
+  /* 表面（浅色试运行版，深色原值见 git 记录：--bg #101215 / --panel #171a1f 等） */
+  --bg: #f6f4ef;
+  --bg-deep: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f1eee6;
+  --panel-3: #e9e3d3;
+  --line: #ddd6c7;
+  --line-2: #c9c1ad;
+  --line-3: #a89e86;
+
+  /* 文字 */
+  --text: #24262b;
+  --text-2: #454a52;
+  --muted: #6f7580;
+  --faint: #9aa0a8;
+
+  /* 品牌金（SeatLayer 风格的主色，只用在主操作和选中态） */
+  --gold: #b89b65;
+  --gold-soft: #96793f;
+  --gold-deep: #8a6d3b;
+  --gold-bg: #f0e6cf;
+  --gold-grad: linear-gradient(135deg, #e0c58e, #b99a61);
+
+  /* 座位与业务状态 */
+  --free: #83c9a6;
+  --repair: #e69a4a;
+  --occupied: #c8707a;
+  --mine: #8eb9e9;
+  --selected: #fff0c7;
+  --closed: #59616d;
+
+  --green-bg: #e3f0e9;
+  --green-line: #7fb294;
+  --orange-bg: #f7ead9;
+  --orange-line: #d9a86c;
+  --red-bg: #f9e8ea;
+  --red-line: #d79aa2;
+  --blue-bg: #e6eef7;
+  --blue-line: #93b4d6;
+
+  --radius-s: 8px;
+  --radius: 10px;
+  --radius-l: 14px;
+
+  --font-sans: 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+  --font-display: 'Manrope', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+
+  --topbar-h: 68px;
+  --side-w: 400px;
+
+  --shadow-pop: 0 10px 30px rgba(60, 50, 20, 0.18);
+}

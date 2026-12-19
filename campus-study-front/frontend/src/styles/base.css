@@ -1,0 +1,310 @@
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 1180px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--gold-soft);
+}
+
+::selection {
+  background: #b89b6566;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a414b transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a414b;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.muted {
+  color: var(--muted);
+}
+.faint {
+  color: var(--faint);
+}
+.gold {
+  color: var(--gold);
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────── 版式：所有页面共用 ───────── */
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 56px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.page-head h1 {
+  margin: 0;
+  font: 700 25px/1.2 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.page-head p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.page-head .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+.panel-pad {
+  padding: 20px 22px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h2,
+.panel h2 {
+  margin: 0;
+  font: 700 15px var(--font-display);
+}
+.panel-head small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.split-2-1 {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.section-label {
+  font-size: 12px;
+  color: #858d99;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 徽标 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
+  background: var(--panel-2);
+  white-space: nowrap;
+}
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tag.gold {
+  color: var(--gold-soft);
+  border-color: var(--gold-deep);
+  background: var(--gold-bg);
+}
+.tag.green {
+  color: var(--free);
+  border-color: var(--green-line);
+  background: var(--green-bg);
+}
+.tag.blue {
+  color: var(--mine);
+  border-color: var(--blue-line);
+  background: var(--blue-bg);
+}
+.tag.orange {
+  color: var(--repair);
+  border-color: var(--orange-line);
+  background: var(--orange-bg);
+}
+.tag.red {
+  color: #b03040;
+  border-color: var(--red-line);
+  background: var(--red-bg);
+}
+.tag.gray {
+  color: var(--muted);
+}
+
+/* 药丸按钮（筛选、日期、时段） */
+.chip {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: var(--panel-2);
+  border: 1px solid #303640;
+  color: #9ba2ad;
+  font-size: 12px;
+  transition: 0.15s;
+  white-space: nowrap;
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--line-3);
+  color: var(--text);
+}
+.chip.on {
+  border-color: var(--gold-deep);
+  color: var(--gold-soft);
+  background: var(--gold-bg);
+}
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 空/错误状态 */
+.empty {
+  border: 1px dashed #3a414b;
+  border-radius: var(--radius);
+  padding: 22px;
+  text-align: center;
+  color: #828b98;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.empty b {
+  display: block;
+  color: #c3c8d0;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+
+/* 主按钮（金色渐变），与原型 checkout 按钮一致 */
+.btn-gold {
+  height: 46px;
+  width: 100%;
+  border-radius: 9px;
+  background: var(--gold-grad);
+  color: #191813;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px #b99a6125;
+  transition: filter 0.15s;
+}
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-gold:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.18s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

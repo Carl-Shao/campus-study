@@ -1,0 +1,15 @@
+# 把这个服务合并进你现有的 docker-compose.yml（或用 -f 叠加）：
+#   docker compose -f docker-compose.yml -f frontend/docker-compose.frontend.yml up -d --build
+# 构建上下文假设本文件位于 frontend/ 目录内；如放在仓库根目录，把 context 改成 ./frontend。
+services:
+  web:
+    build:
+      context: .
+    ports:
+      - "3000:80"
+    environment:
+      # 网关在 compose 网络里的地址：服务名 + 端口
+      GATEWAY_URL: http://gateway:8080
+    depends_on:
+      - gateway
+    restart: unless-stopped

@@ -1,0 +1,66 @@
+import type { GlobalThemeOverrides } from 'naive-ui'
+
+/** 把 Naive UI 调成与座位图一致的“深色 + 金色”主题 */
+export const themeOverrides: GlobalThemeOverrides = {
+  common: {
+    fontFamily: "'DM Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif",
+    fontFamilyMono: "'SFMono-Regular',Consolas,monospace",
+    primaryColor: '#d9b879',
+    primaryColorHover: '#e7cf9e',
+    primaryColorPressed: '#b89b65',
+    primaryColorSuppl: '#d9b879',
+    successColor: '#83c9a6',
+    successColorHover: '#9bd6b8',
+    successColorPressed: '#6bb28f',
+    warningColor: '#e69a4a',
+    warningColorHover: '#efab63',
+    warningColorPressed: '#c98338',
+    errorColor: '#c8707a',
+    errorColorHover: '#d4858e',
+    errorColorPressed: '#b0595f',
+    infoColor: '#8eb9e9',
+    bodyColor: '#f6f4ef',
+    cardColor: '#ffffff',
+    modalColor: '#ffffff',
+    popoverColor: '#ffffff',
+    tableColor: '#ffffff',
+    inputColor: '#fbfaf7',
+    actionColor: '#f1eee6',
+    borderColor: '#ddd6c7',
+    dividerColor: '#ddd6c7',
+    textColorBase: '#24262b',
+    textColor1: '#24262b',
+    textColor2: '#454a52',
+    textColor3: '#6f7580',
+    placeholderColor: '#9aa0a8',
+    borderRadius: '9px',
+    borderRadiusSmall: '7px',
+    heightMedium: '36px',
+    heightLarge: '42px'
+  },
+  Button: {
+    textColorPrimary: '#191813',
+    textColorHoverPrimary: '#191813',
+    textColorPressedPrimary: '#191813',
+    textColorFocusPrimary: '#191813',
+    textColorDisabledPrimary: '#191813',
+    fontWeight: '500',
+    fontWeightStrong: '700'
+  },
+  Input: { color: '#fbfaf7', colorFocus: '#fbfaf7', border: '1px solid #d8d2c4', borderHover: '1px solid #b5ab94' },
+  DataTable: {
+    thColor: '#f1eee6',
+    tdColor: '#ffffff',
+    tdColorHover: '#fbfaf7',
+    borderColor: '#ddd6c7',
+    thTextColor: '#6f7580',
+    thFontWeight: '600'
+  },
+  Dialog: { borderRadius: '14px' },
+  Card: { borderRadius: '14px' },
+  Tooltip: { color: '#11161d', textColor: '#e7e9ed', borderRadius: '8px' },
+  Popover: { borderRadius: '10px' },
+  Drawer: { color: '#ffffff' },
+  Tabs: { tabTextColorLine: '#6f7580', tabTextColorActiveLine: '#96793f', barColor: '#b89b65' },
+  Switch: { railColorActive: '#b89b65' }
+}
